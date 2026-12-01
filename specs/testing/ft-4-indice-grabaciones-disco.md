@@ -1,7 +1,7 @@
 ---
 id: ft-3
 layer: testing
-status: draft
+status: approved
 ---
 
 # Pruebas del índice de grabaciones en disco
@@ -27,8 +27,8 @@ status: draft
 - Tras varias inserciones desordenadas, comprobar que el índice está ordenado por nombre y que conserva cada posición asociada.
 - Comprobar que `buscar` encuentra cada nombre y devuelve su posición correcta; un nombre inexistente produce `GrabacionNoEncontradaException`. `existe` devuelve `true` para los nombres presentes y `false` para el ausente.
 - Verificar que cada registro ocupa `TAM_REGISTRO_INDICE` bytes y contiene el nombre de longitud `LARGO_NOMBRE` en UTF-16BE, con relleno de espacios a la derecha, seguido por su posición `long`.
-- Verificar que el ordenamiento produce una salida ordenada y conserva exactamente los registros para 0, 1, 2 y muchos elementos, incluyendo una cantidad impar.
-- Confirmar que el algoritmo ordena mediante cuatro temporales y mantiene como máximo un registro de cada archivo de entrada en memoria; las pruebas no deben exigir colecciones de registros en producción ni comparar solo el resultado sin comprobar el archivo final.
+- Verificar que el ordenamiento produce una salida ordenada y conserva exactamente los registros para 0, 1, 2 y muchos (muchos = 50 nombres generados en orden inverso) elementos, incluyendo una cantidad impar.
+- Después de ordenar, no quedan archivos temporales en la carpeta temporal.
 - Un índice truncado o con tamaño no divisible por `TAM_REGISTRO_INDICE` debe producir `ArchivoDanadoException`, no un resultado válido de búsqueda.
 
 ## Assets

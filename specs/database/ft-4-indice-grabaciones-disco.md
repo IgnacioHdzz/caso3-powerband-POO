@@ -1,7 +1,7 @@
 ---
-id: ft-3
+id: ft-4
 layer: database
-status: draft
+status: approved
 ---
 
 # Índice de grabaciones en disco
@@ -10,7 +10,7 @@ status: draft
 
 - Implementar el acceso a `recordings.index` en `powerband.repository` y su ordenamiento externo por nombre.
 - Cada registro fijo contiene un nombre de `LARGO_NOMBRE` caracteres UTF-16BE, rellenado a la derecha con espacios, y un `long` con la posición del encabezado correspondiente en `recordings.music`.
-- `TAM_REGISTRO_INDICE` corresponde a `LARGO_NOMBRE * Character.BYTES + Long.BYTES`.
+- `LARGO_NOMBRE` vale 30 caracteres, así que `TAM_REGISTRO_INDICE` = 30 × 2 bytes + 8 bytes = 68 bytes.
 
 ## Inputs
 
@@ -46,12 +46,13 @@ status: draft
 ## Implementation guidelines
 
 - Crear `src/main/java/powerband/repository/RepositorioIndice.java` y `OrdenadorBalancedMerge.java`; agregar en `src/main/java/powerband/util/IConstants.java` las rutas de los archivos, `LARGO_NOMBRE`, `TAM_REGISTRO_INDICE`, el relleno, los mensajes de error y los valores fijos que requiera el formato y el algoritmo.
-- Mantener cada registro de tamaño fijo: escribir los caracteres con semántica UTF-16BE de `DataOutputStream.writeChars`, completar el nombre con espacios hasta `LARGO_NOMBRE` y escribir la posición con `writeLong`. Comparar nombres sin el relleno; usar el mismo orden en la búsqueda binaria y el ordenamiento.
-- `agregar` escribe la entrada al final y ordena todo el índice. Un índice ausente se trata como vacío. No truncar silenciosamente un nombre que no quepa en `LARGO_NOMBRE`.
+- Mantener cada registro de tamaño fijo: escribir los caracteres con semántica UTF-16BE de `DataOutputStream.writeChars`, completar el nombre con espacios hasta `LARGO_NOMBRE` y escribir la posición con `writeLong`. Comparar nombres sin el relleno, con `String.compareTo` (distingue mayúsculas y minúsculas).
+- `agregar` recorta los espacios del nombre con `trim()`. Si queda vacío o tiene más de `LARGO_NOMBRE` caracteres, lanza `NombreInvalidoException`. Si el nombre ya existe en el índice (verificado con la búsqueda binaria), lanza `NombreRepetidoException`. Si es válido, escribe la entrada al final y ordena todo el índice. Un índice ausente se trata como vacío.
 - Implementar Balanced Merge Sort sobre disco con exactamente cuatro archivos temporales. Distribuir registros individuales alternadamente entre las dos entradas; en cada pasada mezclar por pares, alternar las corridas de salida entre los otros dos archivos, duplicar el largo de corrida e intercambiar entrada y salida. Si queda una corrida sin pareja, copiarla sin alterar su orden. Copiar la única corrida final a `recordings.index`.
 - En la mezcla conservar en memoria solo los registros actuales de los dos archivos de entrada. No materializar registros en `List`, arreglos ni estructuras equivalentes. Cerrar todos los archivos y limpiar los temporales al completar; propagar los errores de archivo mediante `ArchivoDanadoException`, sin ocultarlos.
 - La búsqueda binaria opera sobre offsets de registro con `RandomAccessFile.seek(medio * TAM_REGISTRO_INDICE)`; no recorre ni carga el índice completo en memoria.
 - Las clases y métodos usan nombres en español, parámetros con prefijo `p`, campos `private` y mensajes en español. No agregar dependencias.
+- `RepositorioIndice` tiene un constructor sin parámetros que usa las rutas de `IConstants`, y otro `RepositorioIndice(Path pArchivoIndice, Path pCarpetaTemporal)` para las pruebas. `OrdenadorBalancedMerge(Path pCarpetaTemporal)` crea ahí sus cuatro archivos temporales y ofrece `ordenar(Path pArchivo)`.
 
 ## Business workflow
 
