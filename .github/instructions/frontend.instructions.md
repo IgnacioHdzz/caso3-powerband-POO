@@ -15,6 +15,8 @@ No existe interfaz gráfica Swing/JavaFX implementada. La interfaz actual es la 
 - `--demo [host] [port]`: demo.
 - `--instrumentos [host] [port]`: intenta iniciar control y micrófono independientemente; informa los dispositivos no disponibles y administra el cierre.
 
+La persistencia `recordings.index` vive en `powerband.repository`; no agrega pantallas ni altera los modos de consola actuales.
+
 El método package-private `seleccionarOpciones(String[] pArgs)` analiza los argumentos; el enum anidado `ModoEjecucion` distingue demo/instrumentos y el record `OpcionesEjecucion` transporta modo, host y puerto. Se prueban en [`MainTest.java`](../../src/test/java/powerband/MainTest.java); no son API pública.
 
 ## Dependencias y límites

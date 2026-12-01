@@ -6,10 +6,10 @@ description: "Mapa del backend implementado y contratos que deben revisarse ante
 
 ## Alcance y estructura
 
-El código Java de producción está en `src/main/java/powerband/`. No hay capa `repository/`, persistencia de grabaciones ni base de datos implementadas. Las referencias a grabaciones y editor Swing en `copilot-instructions.md` describen alcance futuro, no código actual.
+El código Java de producción está en `src/main/java/powerband/`. `repository/` implementa el índice binario de grabaciones; el resto de la persistencia, la grabación/reproducción y el editor Swing descritos en `copilot-instructions.md` aún no están implementados.
 
-- `model/`: comandos de synths; `service/`: transporte OSC y observadores; `dto/`: eventos; `instrumentos/`: Bridge de dispositivos; `excepciones/`: excepciones de aplicación; `util/`: constantes.
-- FT-1 y FT-2 tienen specs aprobadas en `specs/backend/`; revisar las dos antes de cambiar sus contratos.
+- `model/`: comandos de synths; `service/`: transporte OSC y observadores; `dto/`: eventos; `instrumentos/`: Bridge de dispositivos; `excepciones/`: excepciones de aplicación; `repository/`: persistencia binaria del índice; `util/`: constantes.
+- FT-1 y FT-2 tienen specs aprobadas en `specs/backend/`; FT-4 define el índice en `specs/database/`. Revisar las specs afectadas antes de cambiar contratos.
 - Pruebas automáticas sustituyen transporte, control, micrófono y reloj. No se han validado dispositivos físicos ni integración funcional con SuperCollider o con funcionalidades de Ignacio.
 
 ## Contratos y tipos implementados
@@ -26,8 +26,10 @@ El código Java de producción está en `src/main/java/powerband/`. No hay capa 
 - [`InstrumentoControl`](../../src/main/java/powerband/instrumentos/InstrumentoControl.java): constructor `InstrumentoControl(ComandoSynth pComandoSynth)`; implementa `iniciar()` y `detener()`. Usa `com.studiohartman.jamepad.ControllerManager` y `ControllerState` en hilo propio, traduce botones a NOTE_ON/NOTE_OFF y actualiza amplitudes de notas activas. Sus tipos internos `BotonControl`, `EstadoControl` y `FuenteControl` definen el mapeo y el puerto sustituible; `FuenteJamepad` es el adaptador privado al dispositivo real.
 - [`InstrumentoMicrofono`](../../src/main/java/powerband/instrumentos/InstrumentoMicrofono.java): constructor `InstrumentoMicrofono(ComandoSynth pComandoSynth)`; implementa `iniciar()` y `detener()`. Captura PCM mono signed de 16 bits little-endian a 44 100 Hz, calcula RMS y estima nota por cruces por cero. Sus tipos internos `CreadorFuenteAudio` y `FuenteAudio` permiten sustituir la captura; `FuenteAudioSistema` adapta `TargetDataLine`.
 - [`Main`](../../src/main/java/powerband/Main.java): entrada `main(String[] pArgs)`; elige demo o dispositivos y administra su cierre.
-- [`IConstants`](../../src/main/java/powerband/util/IConstants.java): centraliza protocolo, host/puerto, notas, escalas, parámetros de dispositivos, mensajes y valores de prueba; no tiene métodos públicos.
+- [`IConstants`](../../src/main/java/powerband/util/IConstants.java): centraliza protocolo, host/puerto, notas, escalas, parámetros de dispositivos, formato/rutas del índice, mensajes y valores de prueba; no tiene métodos públicos.
 - [`PowerBandException`](../../src/main/java/powerband/excepciones/PowerBandException.java): excepción base; constructores `PowerBandException(String pMensaje)` y `PowerBandException(String pMensaje, Throwable pCausa)`.
+- [`ArchivoDanadoException`](../../src/main/java/powerband/excepciones/ArchivoDanadoException.java): error de formato o acceso a archivos; constructores `ArchivoDanadoException(String pMensaje)` y `ArchivoDanadoException(String pMensaje, Throwable pCausa)`.
+- [`GrabacionNoEncontradaException`](../../src/main/java/powerband/excepciones/GrabacionNoEncontradaException.java), [`NombreInvalidoException`](../../src/main/java/powerband/excepciones/NombreInvalidoException.java) y [`NombreRepetidoException`](../../src/main/java/powerband/excepciones/NombreRepetidoException.java): errores del índice; cada clase ofrece un constructor con `String pMensaje`.
 - [`ConexionSynthException`](../../src/main/java/powerband/excepciones/ConexionSynthException.java): error OSC; constructores `ConexionSynthException(String pMensaje, Throwable pCausa)` y `ConexionSynthException(String pMensaje)`.
 - [`DispositivoNoDisponibleException`](../../src/main/java/powerband/excepciones/DispositivoNoDisponibleException.java): error de dispositivo; constructores `DispositivoNoDisponibleException(String pMensaje)` y `DispositivoNoDisponibleException(String pMensaje, Throwable pCausa)`.
 
@@ -37,4 +39,5 @@ El código Java de producción está en `src/main/java/powerband/`. No hay capa 
 - `ClienteSuperCollider` notifica a `IObservadorComandos` luego del envío local exitoso. UDP no confirma recepción ni ejecución remota. Los timestamps de eventos son monotónicos en milisegundos.
 - Las amplitudes del órgano se actualizan con `ACTUALIZAR_PARAMETROS` sobre el node ID activo; no crear nodos ni repetir NOTE_ON. Mantener serialización con note-off/retrigger.
 - Los instrumentos tienen hilos y recursos independientes; fallos de dispositivo se reportan como `DispositivoNoDisponibleException`. No convertir la prueba sin hardware en afirmación de funcionamiento físico.
+- La persistencia del índice pertenece a `repository/`; no mover a esta capa el acceso binario ni el ordenamiento externo.
 - Abrir las clases de la sección anterior y las specs aprobadas de la función afectada antes de cambiar contratos. Mantener nombres/parámetros en español y constantes de aplicación en `IConstants`.

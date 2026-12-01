@@ -10,6 +10,8 @@ El único archivo de build es [`pom.xml`](../../pom.xml): aplicación Java/Maven
 
 La clase de entrada y sus modos están en [`Main.java`](../../src/main/java/powerband/Main.java). Las pruebas automatizadas se ejecutan con `mvn test`. `scsynth` y `supercollider/myband.sc` son requisitos externos para probar audio real; el modo de instrumentos requiere además control y micrófono disponibles.
 
+FT-4 agrega persistencia binaria con la biblioteca estándar y no cambia dependencias, plugins, empaquetado ni ejecución.
+
 ## Lo que no existe
 
 No se encontraron archivos Dockerfile, workflows de GitHub Actions, manifiestos de Kubernetes, infraestructura como código ni scripts de despliegue. No hay configuración de publicación o pipeline que mantener. Las pruebas actuales no certifican el hardware ni el servidor SuperCollider.

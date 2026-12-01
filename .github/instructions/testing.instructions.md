@@ -14,16 +14,19 @@ Las pruebas están en `src/test/java/powerband/`, reflejando los paquetes de pro
 - [`InstrumentoMicrofonoTest`](../../src/test/java/powerband/instrumentos/InstrumentoMicrofonoTest.java): PCM little-endian, RMS, umbral, flancos, enfriamiento, frecuencia y cuantización.
 - [`InstrumentoTest`](../../src/test/java/powerband/instrumentos/InstrumentoTest.java): Bridge, recursos y ausencia de dispositivos.
 - [`MainTest`](../../src/test/java/powerband/MainTest.java): selector, argumentos posicionales y arranque independiente de dispositivos.
+- [`RepositorioIndiceTest`](../../src/test/java/powerband/repository/RepositorioIndiceTest.java): formato fijo, inserciones, búsqueda binaria, errores de nombre y archivos dañados; usa `@TempDir`.
+- [`OrdenadorBalancedMergeTest`](../../src/test/java/powerband/repository/OrdenadorBalancedMergeTest.java): ordenamiento externo con 0, 1, 2, 50 y 51 registros, preservación de posiciones y limpieza de temporales; usa `@TempDir`.
 - [`LectorOsc`](../../src/test/java/powerband/helpers/LectorOsc.java): decodifica dirección y argumentos OSC capturados; métodos públicos `static String leerDireccion(byte[] pMensaje)` y `static List<Object> leerArgumentos(byte[] pMensaje)`.
 - [`TransporteOscFalso`](../../src/test/java/powerband/helpers/TransporteOscFalso.java): transporte sustituible; constructor público `TransporteOscFalso()`, métodos `void enviar(byte[] pMensaje) throws IOException`, `void fallarUnaVez(IOException pFallo)` y `List<byte[]> obtenerMensajes()`.
 - [`ComandoSynthFalso`](../../src/test/java/powerband/instrumentos/ComandoSynthFalso.java): doble de `ComandoSynth`; implementa `void ejecutar(EventoMusical.Accion pAccion, int pNota, Integer pDuracionMs, Integer pTercera, float[] pRatios, float[] pAmplitudes)` y guarda una instantánea de cada llamada.
 - Los dobles internos de `InstrumentoControlTest` simulan estado, bloqueo y desconexión del control; los de `InstrumentoTest` simulan fuente ausente y lectura/cierre de audio; `MainTest.InstrumentoFalso` simula disponibilidad individual. `ComandoSynthFalso.Llamada` es el record de argumentos capturados.
 
-La última ejecución reportada de `mvn test` fue **37 pruebas aprobadas, 0 fallidas**. Esta suite usa transportes y fuentes falsas: no verifica físicamente `scsynth`, el control ni el micrófono, ni la integración con funcionalidades de Ignacio.
+La última ejecución de `mvn test` tras FT-4 fue **43 pruebas aprobadas, 0 fallidas**. Las pruebas nuevas de persistencia usan archivos temporales aislados; la suite de instrumentos usa fuentes falsas y no verifica físicamente `scsynth`, el control ni el micrófono, ni la integración con funcionalidades de Ignacio.
 
 ## Reglas para pruebas nuevas
 
 - Mantener JUnit 5, clases `<Clase>Test` y el paquete de la clase probada.
+- Para persistencia, aislar el índice y sus cuatro temporales con `@TempDir`; comprobar los bytes y resultados desde los archivos, sin depender de rutas de producción.
 - No crear sockets/hardware reales. Usar `TransporteOscFalso`, `LectorOsc`, `ComandoSynthFalso`, fuentes sustituibles y reloj monotónico inyectado donde corresponda.
 - Para concurrencia/cierre, coordinar con latches y timeout acotado; evitar `Thread.sleep` para medir algoritmos o tiempo.
 - Revisar la spec aprobada del feature y no debilitar ni omitir pruebas que fallen. Ejecutar `mvn test` para la validación completa.
