@@ -6,6 +6,41 @@ public final class IConstants {
 
     public static final long SERIAL_VERSION_UID = 1L;
 
+    public static final int LARGO_NOMBRE = 30;
+    public static final int BYTES_POR_CARACTER_INDICE = Character.BYTES;
+    public static final int BYTES_POSICION_INDICE = Long.BYTES;
+    public static final int TAM_REGISTRO_INDICE =
+        LARGO_NOMBRE * BYTES_POR_CARACTER_INDICE + BYTES_POSICION_INDICE;
+    public static final int DESPLAZAMIENTO_ULTIMO_CARACTER = 1;
+    public static final char CARACTER_RELLENO_INDICE = ' ';
+    public static final long CANTIDAD_REGISTROS_VACIA = 0L;
+    public static final long CANTIDAD_REGISTROS_UNO = 1L;
+    public static final long FACTOR_DUPLICACION_CORRIDAS = 2L;
+    public static final int CANTIDAD_REGISTROS_PRUEBA_VACIA = 0;
+    public static final int CANTIDAD_REGISTROS_PRUEBA_UNO = 1;
+    public static final int CANTIDAD_REGISTROS_PRUEBA_DOS = 2;
+    public static final int CANTIDAD_REGISTROS_PRUEBA_MUCHOS = 50;
+    public static final int CANTIDAD_REGISTROS_PRUEBA_IMPAR = 51;
+    public static final int CANTIDAD_ARCHIVOS_INDICE_FINAL = 1;
+    public static final String RUTA_ARCHIVO_INDICE = "recordings.index";
+    public static final String RUTA_CARPETA_TEMPORAL_INDICE = ".";
+    public static final String NOMBRE_TEMPORAL_INDICE_1 = "recordings.index.tmp.1";
+    public static final String NOMBRE_TEMPORAL_INDICE_2 = "recordings.index.tmp.2";
+    public static final String NOMBRE_TEMPORAL_INDICE_3 = "recordings.index.tmp.3";
+    public static final String NOMBRE_TEMPORAL_INDICE_4 = "recordings.index.tmp.4";
+    public static final String MODO_ARCHIVO_LECTURA = "r";
+    public static final String MODO_ARCHIVO_LECTURA_ESCRITURA = "rw";
+    public static final String PREFIJO_NOMBRE_PRUEBA_INDICE = "grabacion-";
+    public static final String NOMBRE_INDICE_PRUEBA_A = "zeta";
+    public static final String NOMBRE_INDICE_PRUEBA_B = "alfa";
+    public static final String NOMBRE_INDICE_PRUEBA_C = "beta";
+    public static final String NOMBRE_INDICE_PRUEBA_D = "delta";
+    public static final String NOMBRE_INDICE_PRUEBA_NO_EXISTE = "omega";
+    public static final String NOMBRE_INDICE_PRUEBA_VACIO = "   ";
+    public static final String NOMBRE_INDICE_PRUEBA_CON_ESPACIOS = "  epsilon  ";
+    public static final String NOMBRE_INDICE_PRUEBA_NORMALIZADO = "epsilon";
+    public static final String CARACTER_PRUEBA_INDICE_REPETIDO = "x";
+
     public static final String HOST_SUPERCOLLIDER = "127.0.0.1";
     public static final int PUERTO_SUPERCOLLIDER = 57110;
     public static final int PUERTO_MINIMO = 1;
@@ -223,4 +258,13 @@ public final class IConstants {
     public static final String ERROR_MODO_MAIN = "El modo de ejecución indicado no es válido.";
     public static final String ERROR_INTERNO_INSTRUMENTO = "Error al ejecutar el instrumento: ";
     public static final String ERROR_DETENER_INSTRUMENTO = "Error al detener el instrumento: ";
+    public static final String ERROR_ARCHIVO_INDICE_DANADO = "El archivo del índice está dañado.";
+    public static final String ERROR_NOMBRE_INDICE_INVALIDO =
+        "El nombre debe contener caracteres y respetar el largo máximo configurado.";
+    public static final String ERROR_NOMBRE_INDICE_REPETIDO = "Ya existe una grabación con el nombre: ";
+    public static final String ERROR_GRABACION_NO_ENCONTRADA = "No se encontró la grabación: ";
+    public static final String ERROR_RUTA_INDICE_NULA = "La ruta del índice no puede ser nula.";
+    public static final String ERROR_RUTA_TEMPORAL_NULA = "La carpeta temporal no puede ser nula.";
+    public static final String ERROR_CORRIDAS_INDICE_INCOHERENTES =
+        "Las corridas del índice no tienen una distribución válida.";
 }
