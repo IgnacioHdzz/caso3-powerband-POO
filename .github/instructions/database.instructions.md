@@ -15,6 +15,7 @@ No hay base de datos relacional, esquema, migraciones ni JDBC. El acceso a archi
   - `buscar(String pNombre)` devuelve la posición del encabezado mediante búsqueda binaria en disco.
   - `existe(String pNombre)` consulta el mismo índice y devuelve si el nombre está presente.
 - [`OrdenadorBalancedMerge`](../../src/main/java/powerband/repository/OrdenadorBalancedMerge.java) ofrece `OrdenadorBalancedMerge(Path pCarpetaTemporal)` y `ordenar(Path pArchivo)`. Usa cuatro archivos temporales, mezcla corridas alternas de dos vías y elimina los temporales al finalizar.
+- [`RegistroIndice`](../../src/main/java/powerband/dto/RegistroIndice.java) es el DTO compartido por el repositorio y el ordenador; centraliza la lectura desde `DataInput` y la escritura a `DataOutput`.
 - El índice contiene registros de 68 bytes: 30 caracteres UTF-16BE, relleno de espacios a la derecha y posición `long` big-endian. `IConstants` define el formato, las rutas, los temporales y los mensajes.
 - `GrabacionNoEncontradaException`, `NombreInvalidoException`, `NombreRepetidoException` y `ArchivoDanadoException` viven en `powerband.excepciones` y extienden `PowerBandException`.
 
