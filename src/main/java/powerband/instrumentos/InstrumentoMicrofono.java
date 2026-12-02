@@ -123,7 +123,7 @@ public final class InstrumentoMicrofono extends Instrumento {
             throw new IllegalArgumentException(IConstants.ERROR_BLOQUE_PCM_INVALIDO);
         }
         short[] muestras = new short[pCantidadBytes / IConstants.BYTES_MUESTRA_MICROFONO];
-        for (int indice = IConstants.INDICE_ELEMENTO_INICIAL; indice < muestras.length; indice++) {
+        for (int indice = 0; indice < muestras.length; indice++) {
             int posicion = indice * IConstants.BYTES_MUESTRA_MICROFONO;
             int byteMenosSignificativo = Byte.toUnsignedInt(pBuffer[posicion]);
             int byteMasSignificativo = pBuffer[posicion + IConstants.DESPLAZAMIENTO_BYTE_ALTO_PCM];
