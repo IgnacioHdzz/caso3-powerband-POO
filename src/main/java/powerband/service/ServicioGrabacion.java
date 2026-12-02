@@ -129,16 +129,18 @@ public final class ServicioGrabacion implements IObservadorComandos, AutoCloseab
             throw new NombreRepetidoException(IConstants.ERROR_NOMBRE_INDICE_REPETIDO + pNombre);
         }
 
+        String nombre = pNombre.trim();
+
         long fechaMs = relojPared.millis();
         repositorioMusica.completarEncabezado(
             numeroRegistroEncabezado,
-            pNombre,
+            nombre,
             primerRegistroComando,
             ultimoRegistroComando,
             fechaMs
         );
-        repositorioIndice.agregar(pNombre, numeroRegistroEncabezado);
-        repositorioLista.agregar(pNombre, fechaMs);
+        repositorioIndice.agregar(nombre, numeroRegistroEncabezado);
+        repositorioLista.agregar(nombre, fechaMs);
         estado = EstadoGrabacion.INACTIVA;
     }
 
