@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.LongSupplier;
 import powerband.dto.EventoMusical;
 import powerband.excepciones.ConexionSynthException;
+import powerband.excepciones.PowerBandException;
 import powerband.util.IConstants;
 
 public class ClienteSuperCollider implements AutoCloseable {
@@ -108,7 +109,7 @@ public class ClienteSuperCollider implements AutoCloseable {
     }
 
     public synchronized int crearNodo(String pNombreSynth, EventoMusical pEvento, Object... pControles)
-        throws ConexionSynthException {
+        throws PowerBandException {
         verificarAbierto();
         int idNodo = siguienteIdNodo++;
         Object[] argumentos = new Object[IConstants.CANTIDAD_ARGUMENTOS_S_NEW_BASE + pControles.length];
@@ -127,7 +128,7 @@ public class ClienteSuperCollider implements AutoCloseable {
         float[] pRatios,
         float[] pAmplitudes,
         EventoMusical pEventoNoteOn
-    ) throws ConexionSynthException {
+    ) throws PowerBandException {
         verificarAbierto();
         if (pRatios == null || pAmplitudes == null
             || pRatios.length != IConstants.CANTIDAD_PARCIALES
@@ -150,13 +151,13 @@ public class ClienteSuperCollider implements AutoCloseable {
         nodosOrganos.put(pNota, idNodo);
     }
 
-    public synchronized void apagarOrgano(int pNota) throws ConexionSynthException {
+    public synchronized void apagarOrgano(int pNota) throws PowerBandException {
         verificarAbierto();
         apagarOrganoInterno(pNota);
     }
 
     public synchronized void actualizarAmplitudesOrgano(int pNota, float[] pAmplitudes)
-        throws ConexionSynthException {
+        throws PowerBandException {
         verificarAbierto();
         if (pAmplitudes == null || pAmplitudes.length != IConstants.CANTIDAD_PARCIALES) {
             throw new IllegalArgumentException(IConstants.ERROR_AMPLITUDES_ORGANO_INVALIDAS);
@@ -202,7 +203,7 @@ public class ClienteSuperCollider implements AutoCloseable {
         );
     }
 
-    private void apagarOrganoInterno(int pNota) throws ConexionSynthException {
+    private void apagarOrganoInterno(int pNota) throws PowerBandException {
         Integer idNodo = nodosOrganos.remove(pNota);
         if (idNodo != null) {
             EventoMusical evento = crearEvento(
@@ -229,7 +230,7 @@ public class ClienteSuperCollider implements AutoCloseable {
     }
 
     private void enviarMensaje(String pDireccionOsc, EventoMusical pEvento, Object... pArgumentos)
-        throws ConexionSynthException {
+        throws PowerBandException {
         byte[] mensaje = codificarMensaje(pDireccionOsc, pArgumentos);
         try {
             transporte.enviar(mensaje);
@@ -296,18 +297,18 @@ public class ClienteSuperCollider implements AutoCloseable {
     }
 
     @Override
-    public synchronized void close() throws ConexionSynthException {
+    public synchronized void close() throws PowerBandException {
         if (cerrado) {
             return;
         }
 
-        ConexionSynthException primerError = null;
+        PowerBandException primerError = null;
         List<Integer> notasActivas = new ArrayList<>(nodosOrganos.keySet());
         try {
             for (int nota : notasActivas) {
                 try {
                     apagarOrganoInterno(nota);
-                } catch (ConexionSynthException pExcepcion) {
+                } catch (PowerBandException pExcepcion) {
                     if (primerError == null) {
                         primerError = pExcepcion;
                     } else {
