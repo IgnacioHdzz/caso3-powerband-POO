@@ -1,7 +1,7 @@
 ---
 id: ft-3
 layer: testing
-status: draft
+status: approved
 ---
 
 # Pruebas del editor y grabación musical
