@@ -10,7 +10,7 @@ El único archivo de build es [`pom.xml`](../../pom.xml): aplicación Java/Maven
 
 La clase de entrada y sus modos están en [`Main.java`](../../src/main/java/powerband/Main.java). Las pruebas automatizadas se ejecutan con `mvn test`. `scsynth` y `supercollider/myband.sc` son requisitos externos para probar audio real; el modo de instrumentos requiere además control y micrófono disponibles.
 
-FT-4 agrega persistencia binaria con la biblioteca estándar y no cambia dependencias, plugins, empaquetado ni ejecución.
+FT-3 agrega Swing y persistencia binaria con la biblioteca estándar; no cambia dependencias, plugins ni empaquetado. El modo sin argumentos inicia editor e instrumentos; los selectores `--demo` y `--instrumentos` permanecen disponibles.
 
 ## Lo que no existe
 
