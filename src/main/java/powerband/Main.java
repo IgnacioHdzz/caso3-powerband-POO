@@ -3,6 +3,8 @@ package powerband;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import javax.swing.SwingUtilities;
+import powerband.excepciones.ArchivoDanadoException;
 import powerband.excepciones.DispositivoNoDisponibleException;
 import powerband.excepciones.PowerBandException;
 import powerband.instrumentos.Instrumento;
@@ -12,6 +14,11 @@ import powerband.model.ComandoBajo;
 import powerband.model.ComandoOrgano;
 import powerband.model.ComandoPiano;
 import powerband.service.ClienteSuperCollider;
+import powerband.service.ServicioGrabacion;
+import powerband.repository.RepositorioIndice;
+import powerband.repository.RepositorioLista;
+import powerband.repository.RepositorioMusica;
+import powerband.ui.VentanaEditor;
 import powerband.util.IConstants;
 
 public final class Main {
@@ -21,6 +28,11 @@ public final class Main {
     public static void main(String[] pArgs) throws PowerBandException, InterruptedException {
         OpcionesEjecucion opciones = seleccionarOpciones(pArgs);
 
+        if (opciones.modo() == ModoEjecucion.EDITOR) {
+            ClienteSuperCollider cliente = new ClienteSuperCollider(opciones.anfitrion(), opciones.puerto());
+            ejecutarEditor(cliente);
+            return;
+        }
         try (ClienteSuperCollider cliente = new ClienteSuperCollider(opciones.anfitrion(), opciones.puerto())) {
             if (opciones.modo() == ModoEjecucion.DEMO) {
                 ejecutarDemo(cliente);
@@ -34,7 +46,9 @@ public final class Main {
         if (pArgs == null) {
             throw new IllegalArgumentException(IConstants.ERROR_ARGUMENTOS_MAIN);
         }
-        ModoEjecucion modo = ModoEjecucion.DEMO;
+        ModoEjecucion modo = pArgs.length == IConstants.CANTIDAD_ARGUMENTOS_NINGUNO
+            ? ModoEjecucion.EDITOR
+            : ModoEjecucion.DEMO;
         int inicioParametros = IConstants.INDICE_ARGUMENTO_INICIAL;
         if (pArgs.length > IConstants.CANTIDAD_ARGUMENTOS_NINGUNO
             && pArgs[IConstants.INDICE_ARGUMENTO_INICIAL].startsWith(IConstants.PREFIJO_ARGUMENTO_MODO)) {
@@ -65,6 +79,48 @@ public final class Main {
             }
         }
         return new OpcionesEjecucion(modo, anfitrion, puerto);
+    }
+
+    private static void ejecutarEditor(ClienteSuperCollider pCliente) {
+        ServicioGrabacion servicioGrabacion = new ServicioGrabacion(
+            pCliente,
+            new RepositorioMusica(),
+            new RepositorioIndice(),
+            new RepositorioLista(),
+            () -> java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime()),
+            java.time.Clock.systemDefaultZone()
+        );
+        List<Instrumento> instrumentos = new ArrayList<>();
+        instrumentos.add(new InstrumentoControl(new ComandoOrgano(pCliente)));
+        instrumentos.add(new InstrumentoMicrofono(new ComandoBajo(pCliente)));
+        List<Instrumento> iniciados = iniciarInstrumentosIndependientemente(instrumentos);
+
+        SwingUtilities.invokeLater(() -> {
+            VentanaEditor ventana = new VentanaEditor(
+                pCliente,
+                servicioGrabacion,
+                () -> cerrarEditor(servicioGrabacion, iniciados, pCliente)
+            );
+            ventana.setVisible(true);
+        });
+    }
+
+    private static void cerrarEditor(
+        ServicioGrabacion pServicioGrabacion,
+        List<Instrumento> pInstrumentos,
+        ClienteSuperCollider pCliente
+    ) {
+        try {
+            pServicioGrabacion.close();
+        } catch (ArchivoDanadoException pExcepcion) {
+            informarErrorDetencion(pExcepcion);
+        }
+        detenerInstrumentos(pInstrumentos);
+        try {
+            pCliente.close();
+        } catch (PowerBandException pExcepcion) {
+            informarErrorDetencion(pExcepcion);
+        }
     }
 
     private static void ejecutarDemo(ClienteSuperCollider pCliente)
@@ -161,6 +217,7 @@ public final class Main {
     }
 
     enum ModoEjecucion {
+        EDITOR,
         DEMO,
         INSTRUMENTOS
     }

@@ -12,6 +12,21 @@ public final class IConstants {
     public static final int TAM_REGISTRO_INDICE =
         LARGO_NOMBRE * BYTES_POR_CARACTER_INDICE + BYTES_POSICION_INDICE;
     public static final char CARACTER_RELLENO_INDICE = ' ';
+    public static final int BYTES_POR_CARACTER_MUSICA = Character.BYTES;
+    public static final int TAM_REGISTRO_MUSICA = 96;
+    public static final int TAM_REGISTRO_LISTA =
+        LARGO_NOMBRE * BYTES_POR_CARACTER_MUSICA + Long.BYTES;
+    public static final byte TIPO_REGISTRO_ENCABEZADO = 1;
+    public static final byte TIPO_REGISTRO_COMANDO = 2;
+    public static final byte CODIGO_SYNTH_PIANO = 1;
+    public static final byte CODIGO_SYNTH_BAJO = 2;
+    public static final byte CODIGO_SYNTH_ORGANO = 3;
+    public static final long VALOR_AUSENTE_LONG = -1L;
+    public static final int VALOR_AUSENTE_ENTERO = -1;
+    public static final float VALOR_AUSENTE_DECIMAL = Float.NaN;
+    public static final String RUTA_ARCHIVO_MUSICA = "recordings.music";
+    public static final String RUTA_ARCHIVO_LISTA = "recordings.list";
+    public static final String MODO_ARCHIVO_LECTURA_ESCRITURA = "rw";
     public static final long FACTOR_DUPLICACION_CORRIDAS = 2L;
     public static final String RUTA_ARCHIVO_INDICE = "recordings.index";
     public static final String RUTA_CARPETA_TEMPORAL_INDICE = ".";
@@ -71,6 +86,10 @@ public final class IConstants {
     public static final int CANTIDAD_ARGUMENTOS_HOST = 1;
     public static final int CANTIDAD_ARGUMENTOS_DESTINO_OSC = 2;
     public static final int CANTIDAD_EVENTOS_CIERRE_INSTRUMENTOS = 1;
+    public static final int MAX_COMANDOS_MONITOR = 100;
+    public static final int ANCHO_VENTANA_EDITOR = 800;
+    public static final int ALTO_VENTANA_EDITOR = 500;
+    public static final int FILAS_LISTA_MONITOR = 20;
     public static final int CANTIDAD_ACCIONES_POR_TRANSICION_CONTROL = 2;
     public static final int CANTIDAD_LLAMADAS_PRESIONES_SIMULTANEAS = 4;
     public static final int CANTIDAD_INTENTOS_INICIALIZACION = 1;
@@ -236,7 +255,36 @@ public final class IConstants {
     public static final String ERROR_MODO_MAIN = "El modo de ejecución indicado no es válido.";
     public static final String ERROR_INTERNO_INSTRUMENTO = "Error al ejecutar el instrumento: ";
     public static final String ERROR_DETENER_INSTRUMENTO = "Error al detener el instrumento: ";
+    public static final String TITULO_VENTANA_EDITOR = "Power Band - Editor musical";
+    public static final String TEXTO_BOTON_GRABAR = "Grabar";
+    public static final String TEXTO_BOTON_DETENER = "Detener";
+    public static final String TEXTO_ETIQUETA_ESTADO = "Estado: ";
+    public static final String ESTADO_LISTO = "Listo";
+    public static final String ESTADO_GRABANDO = "Grabando";
+    public static final String ESTADO_DETENIDA = "Grabación detenida";
+    public static final String ESTADO_GRABACION_GUARDADA = "Grabación guardada: ";
+    public static final String ESTADO_GRABACION_DESCARTADA = "Grabación descartada";
+    public static final String ESTADO_SIN_COMANDOS = "No se grabó ningún comando";
+    public static final String ESTADO_ERROR_GRABACION = "Error de grabación: ";
+    public static final String TITULO_DIALOGO_NOMBRE = "Guardar grabación";
+    public static final String MENSAJE_DIALOGO_NOMBRE = "Nombre de la grabación:";
+    public static final String MENSAJE_NOMBRE_REPETIDO = "Ese nombre ya está en uso. Ingrese otro.";
+    public static final String MENSAJE_NOMBRE_INVALIDO = "El nombre no es válido. Ingrese otro.";
+    public static final String ETIQUETA_NOTA_MONITOR = "Nota ";
+    public static final String SEPARADOR_MONITOR = " | ";
+    public static final String SUFIJO_INSTANTE_MONITOR = " ms";
     public static final String ERROR_ARCHIVO_INDICE_DANADO = "El archivo del índice está dañado.";
+    public static final String ERROR_ARCHIVO_MUSICA_DANADO = "El archivo de música está dañado.";
+    public static final String ERROR_ARCHIVO_LISTA_DANADO = "El archivo de la lista está dañado.";
+    public static final String ERROR_RUTA_MUSICA_NULA = "La ruta del archivo de música no puede ser nula.";
+    public static final String ERROR_RUTA_LISTA_NULA = "La ruta del archivo de lista no puede ser nula.";
+    public static final String ERROR_REGISTRO_MUSICA_INVALIDO = "El registro de música no es válido.";
+    public static final String ERROR_NOMBRE_GRABACION_INVALIDO =
+        "El nombre debe contener caracteres y respetar el largo máximo configurado.";
+    public static final String ERROR_GRABACION_YA_ACTIVA = "Ya hay una grabación en curso.";
+    public static final String ERROR_GRABACION_NO_ACTIVA = "No hay una grabación en curso.";
+    public static final String ERROR_INSTANTE_GRABACION_INVALIDO =
+        "El instante del comando es anterior al inicio de la grabación.";
     public static final String ERROR_NOMBRE_INDICE_INVALIDO =
         "El nombre debe contener caracteres y respetar el largo máximo configurado.";
     public static final String ERROR_NOMBRE_INDICE_REPETIDO = "Ya existe una grabación con el nombre: ";

@@ -14,9 +14,9 @@ import powerband.util.IConstants;
 
 class MainTest {
     @Test
-    void seleccionaDemoPorDefectoYConArgumentosPosicionales() {
+    void seleccionaEditorPorDefectoYDemoConArgumentosPosicionales() {
         Main.OpcionesEjecucion predeterminada = Main.seleccionarOpciones(new String[0]);
-        assertEquals(Main.ModoEjecucion.DEMO, predeterminada.modo());
+        assertEquals(Main.ModoEjecucion.EDITOR, predeterminada.modo());
         assertEquals(IConstants.HOST_SUPERCOLLIDER, predeterminada.anfitrion());
         assertEquals(IConstants.PUERTO_SUPERCOLLIDER, predeterminada.puerto());
 
