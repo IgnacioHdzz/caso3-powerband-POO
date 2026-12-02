@@ -1,7 +1,7 @@
 ---
-id: ft-3
+id: ft-4
 layer: testing
-status: approved
+status: done
 ---
 
 # Pruebas del índice de grabaciones en disco

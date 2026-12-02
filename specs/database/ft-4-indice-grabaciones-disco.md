@@ -1,7 +1,7 @@
 ---
 id: ft-4
 layer: database
-status: approved
+status: done
 ---
 
 # Índice de grabaciones en disco
