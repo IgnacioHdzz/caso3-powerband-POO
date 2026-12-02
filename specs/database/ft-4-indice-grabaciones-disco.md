@@ -53,6 +53,7 @@ status: approved
 - La búsqueda binaria opera sobre offsets de registro con `RandomAccessFile.seek(medio * TAM_REGISTRO_INDICE)`; no recorre ni carga el índice completo en memoria.
 - Las clases y métodos usan nombres en español, parámetros con prefijo `p`, campos `private` y mensajes en español. No agregar dependencias.
 - `RepositorioIndice` tiene un constructor sin parámetros que usa las rutas de `IConstants`, y otro `RepositorioIndice(Path pArchivoIndice, Path pCarpetaTemporal)` para las pruebas. `OrdenadorBalancedMerge(Path pCarpetaTemporal)` crea ahí sus cuatro archivos temporales y ofrece `ordenar(Path pArchivo)`.
+- Una ficha del índice se representa con la clase `dto/RegistroIndice` (nombre y posición, campos `private` con getters), compartida por `RepositorioIndice` y `OrdenadorBalancedMerge`. Sabe escribirse en un `DataOutput` y leerse de un `DataInput`, para servir tanto con `RandomAccessFile` como con `DataOutputStream`. No se repite la lectura ni la escritura en cada clase.
 
 ## Business workflow
 

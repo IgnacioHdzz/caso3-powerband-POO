@@ -16,3 +16,5 @@ description: "Conventions for simple Java applications (Maven/Gradle layout)"
 - No hard-coded values: numbers, texts, paths and ports go in `util/IConstants.java`.
 - Custom exceptions extend a project base exception and live in `excepciones/`.
 - Comments and user-facing text are in Spanish.
+- Constants are for domain and configuration values (sizes, paths, messages, thresholds). Algorithmic literals such as 0, 1, 2 (first index, half, comparison against 0) stay as literals. Never reuse a constant whose name means something else.
+- Test data (names, counts) lives in the test classes, not in `IConstants`.
