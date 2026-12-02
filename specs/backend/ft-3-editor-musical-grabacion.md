@@ -1,7 +1,7 @@
 ---
 id: ft-3
 layer: backend
-status: draft
+status: approved
 ---
 
 # Servicio de grabación musical
@@ -14,7 +14,7 @@ status: draft
 ## Inputs
 
 - `EventoMusical` recibido por `IObservadorComandos.actualizar`.
-- Llamadas `iniciar()`, `detener(String pNombre)` y `descartar()` desde `VentanaEditor`.
+- Llamadas `iniciar()`, `detener()`, `guardar(String pNombre)` y `descartar()` desde `VentanaEditor`.
 - `RepositorioMusica`, `RepositorioIndice` y `RepositorioLista` inyectables/configurables para aislar las rutas en pruebas.
 
 ## Outputs
@@ -22,7 +22,8 @@ status: draft
 - `src/main/java/powerband/service/ServicioGrabacion.java`, registrado y desregistrado en `ClienteSuperCollider`.
 - `iniciar()` agrega un encabezado provisional al final de `recordings.music` y conserva el número de registro de ese encabezado y el instante monotónico de inicio.
 - Mientras está activo, cada evento se escribe al recibirlo con `instanteMs - instanteInicioMs`; el evento se persiste en el mismo hilo de notificación, protegido junto con el ciclo de grabación.
-- `detener(nombre)` valida el nombre mediante `RepositorioIndice.existe`; un duplicado produce `NombreRepetidoException` y un nombre inválido produce `NombreInvalidoException`, sin finalizar la grabación para que la UI solicite otro nombre.
+- `detener()` deja de aceptar eventos desde ese instante, los eventos que lleguen después no se escriben. Conserva el número de registro del último comando.
+- `guardar(nombre)` valida el nombre mediante `RepositorioIndice.existe`; un duplicado produce `NombreRepetidoException` y un nombre inválido `NombreInvalidoException`, y la grabación queda detenida a la espera de otro nombre o de `descartar()`.
 - Si el nombre es válido, completa el encabezado mediante `seek`, agrega al índice el nombre y el número de registro del encabezado, y agrega al final de la lista el nombre y la fecha actual en milisegundos.
 - `descartar()` trunca `recordings.music` a la longitud que tenía antes del encabezado provisional.
 - Fallos de lectura o escritura se informan como `ArchivoDanadoException`, sin presentarse como una grabación completada.
@@ -34,7 +35,7 @@ status: draft
 - El encabezado completado identifica el primer y último número de registro de comando y conserva el nombre y la fecha de la grabación.
 - Un nombre repetido o inválido lanza su excepción correspondiente y mantiene la grabación activa; un nombre válido registra el encabezado en el índice y agrega una entrada cronológica a la lista.
 - Descartar restaura exactamente la longitud de `recordings.music` anterior a `iniciar()` y no agrega entradas al índice ni a la lista.
-- Una grabación sin eventos se descarta al detener, sin crear una grabación vacía ni referencias a comandos inexistentes.
+- Si al detener la grabación no tiene ningún comando, `detener()` la descarta y devuelve `false`, además, la ventana muestra "No se grabó ningún comando" sin pedir nombre. Si tiene comandos, devuelve `true`.
 - Errores de archivos se propagan como `ArchivoDanadoException`; no se ocultan ni se informa éxito.
 
 ## Assets
@@ -57,6 +58,6 @@ status: draft
 
 1. `iniciar()` guarda la longitud previa de `recordings.music`, agrega el encabezado provisional y fija su número de registro y el timestamp monotónico inicial.
 2. Para cada evento notificado mientras se graba, `actualizar` calcula el timestamp relativo y escribe el registro de comando inmediatamente.
-3. `detener(nombre)` comprueba el nombre con `RepositorioIndice.existe`; los errores de nombre dejan intacta la grabación activa.
+3. `detener()` deja de aceptar eventos. `guardar(nombre)` comprueba el nombre con `RepositorioIndice.existe`; los errores de nombre dejan la grabación detenida, sin cambios, para reintentar.
 4. Con nombre válido, completa el encabezado con los límites de los comandos y la fecha, agrega el nombre y la posición del encabezado al índice, y escribe la entrada cronológica en `recordings.list`.
 5. `descartar()` elimina encabezado y comandos de la grabación en curso al truncar `recordings.music` a la longitud guardada al comenzar.

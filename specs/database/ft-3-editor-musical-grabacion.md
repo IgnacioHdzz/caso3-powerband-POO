@@ -1,7 +1,7 @@
 ---
 id: ft-3
 layer: database
-status: draft
+status: approved
 ---
 
 # Archivos de grabaciones musicales

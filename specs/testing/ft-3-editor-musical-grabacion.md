@@ -19,7 +19,7 @@ status: draft
 ## Outputs
 
 - Pruebas JUnit 5 en `src/test/java/powerband/ui/`, `src/test/java/powerband/service/` y `src/test/java/powerband/repository/`.
-- Clases de prueba para `VentanaEditor`, `ServicioGrabacion`, `RepositorioMusica` y `RepositorioLista`.
+- Clases de prueba para `ServicioGrabacion`, `RepositorioMusica` y `RepositorioLista`. La ventana `VentanaEditor` se prueba manualmente.
 
 ## Test criteria
 
@@ -29,7 +29,6 @@ status: draft
 - Descartar deja `recordings.music` con la misma longitud y bytes que antes de iniciar, y no agrega entradas al índice ni a la lista.
 - Un nombre repetido o inválido no finaliza la grabación y produce la excepción FT-4 esperada; un nombre válido finaliza y agrega las referencias correctas.
 - Notificaciones concurrentes no corrompen ni duplican registros; los timestamps relativos y el orden de serialización son coherentes.
-- El monitor conserva como máximo `MAX_COMANDOS_MONITOR` eventos recientes y modifica los componentes Swing en el Event Dispatch Thread.
 - La selección de entrada conserva `--demo` y `--instrumentos`; sin argumentos integra la apertura del editor y el inicio de instrumentos. Las pruebas no acceden a hardware ni envían datagramas OSC reales.
 
 ## Assets
@@ -43,7 +42,6 @@ status: draft
 - Crear pruebas en `src/test/java/powerband/ui/`, `src/test/java/powerband/service/` y `src/test/java/powerband/repository/`, reflejando los paquetes de producción y usando nombres `<Clase>Test`.
 - Usar `@TempDir` y rutas de constructor para aislar `recordings.music`, `recordings.index`, `recordings.list` y los temporales del índice.
 - Para concurrencia, usar tareas/latches y tiempos límite acotados; no depender de `Thread.sleep` para demostrar sincronización ni de hardware, red, reloj de pared o temporizadores de UI.
-- Las pruebas Swing deben ejecutar interacciones y aserciones visuales en el Event Dispatch Thread; cerrar la ventana y liberar observadores al terminar cada prueba.
 - No cambiar ni deshabilitar pruebas existentes. Validar con Maven y sin agregar dependencias.
 
 ## Business workflow

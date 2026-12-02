@@ -1,7 +1,7 @@
 ---
 id: ft-3
 layer: frontend
-status: draft
+status: approved
 ---
 
 # Editor musical y grabación
@@ -52,5 +52,5 @@ status: draft
 1. Sin argumentos, `Main` crea el cliente, inicia control y micrófono de forma independiente y abre `VentanaEditor`.
 2. `VentanaEditor` se registra en el cliente y cada evento recibido se agrega al monitor en el hilo de Swing, recortándolo al máximo configurado.
 3. Al pulsar Grabar, la ventana llama `ServicioGrabacion.iniciar()` y refleja el estado de grabación.
-4. Al pulsar Detener, solicita un nombre y llama `detener(nombre)`; ante nombre inválido o repetido informa y vuelve a solicitarlo.
+4. Al pulsar Detener, llama `ServicioGrabacion.detener()` y después solicita un nombre y llama `guardar(nombre)`; ante nombre inválido o repetido informa y vuelve a solicitarlo.
 5. Si el usuario cancela el nombre, llama `descartar()`; al cerrar la ventana, elimina suscripciones y detiene los recursos iniciados.
