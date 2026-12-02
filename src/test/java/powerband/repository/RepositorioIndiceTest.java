@@ -21,6 +21,16 @@ import powerband.excepciones.NombreRepetidoException;
 import powerband.util.IConstants;
 
 class RepositorioIndiceTest {
+    private static final String NOMBRE_A = "zeta";
+    private static final String NOMBRE_B = "alfa";
+    private static final String NOMBRE_C = "beta";
+    private static final String NOMBRE_D = "delta";
+    private static final String NOMBRE_NO_EXISTE = "omega";
+    private static final String NOMBRE_VACIO = "   ";
+    private static final String NOMBRE_CON_ESPACIOS = "  epsilon  ";
+    private static final String NOMBRE_NORMALIZADO = "epsilon";
+    private static final String CARACTER_REPETIDO = "x";
+
     @TempDir
     private Path carpetaTemporal;
 
@@ -28,13 +38,13 @@ class RepositorioIndiceTest {
     void ordenaInsercionesYBuscaCadaNombre() throws Exception {
         RepositorioIndice repositorio = crearRepositorio();
         List<String> nombres = List.of(
-            IConstants.NOMBRE_INDICE_PRUEBA_A,
-            IConstants.NOMBRE_INDICE_PRUEBA_B,
-            IConstants.NOMBRE_INDICE_PRUEBA_C,
-            IConstants.NOMBRE_INDICE_PRUEBA_D
+            NOMBRE_A,
+            NOMBRE_B,
+            NOMBRE_C,
+            NOMBRE_D
         );
         Map<String, Long> posiciones = new HashMap<>();
-        long posicion = IConstants.CANTIDAD_REGISTROS_VACIA;
+        long posicion = 0;
 
         for (String nombre : nombres) {
             repositorio.agregar(nombre, posicion);
@@ -62,10 +72,10 @@ class RepositorioIndiceTest {
             }
         }
 
-        assertFalse(repositorio.existe(IConstants.NOMBRE_INDICE_PRUEBA_NO_EXISTE));
+        assertFalse(repositorio.existe(NOMBRE_NO_EXISTE));
         assertThrows(
             GrabacionNoEncontradaException.class,
-            () -> repositorio.buscar(IConstants.NOMBRE_INDICE_PRUEBA_NO_EXISTE)
+            () -> repositorio.buscar(NOMBRE_NO_EXISTE)
         );
     }
 
@@ -73,10 +83,10 @@ class RepositorioIndiceTest {
     void trataIndiceInexistenteComoVacio() throws Exception {
         RepositorioIndice repositorio = crearRepositorio();
 
-        assertFalse(repositorio.existe(IConstants.NOMBRE_INDICE_PRUEBA_A));
+        assertFalse(repositorio.existe(NOMBRE_A));
         assertThrows(
             GrabacionNoEncontradaException.class,
-            () -> repositorio.buscar(IConstants.NOMBRE_INDICE_PRUEBA_A)
+            () -> repositorio.buscar(NOMBRE_A)
         );
     }
 
@@ -85,14 +95,14 @@ class RepositorioIndiceTest {
         RepositorioIndice repositorio = crearRepositorio();
 
         repositorio.agregar(
-            IConstants.NOMBRE_INDICE_PRUEBA_CON_ESPACIOS,
-            IConstants.CANTIDAD_REGISTROS_VACIA
+            NOMBRE_CON_ESPACIOS,
+            0
         );
 
-        assertTrue(repositorio.existe(IConstants.NOMBRE_INDICE_PRUEBA_CON_ESPACIOS));
+        assertTrue(repositorio.existe(NOMBRE_CON_ESPACIOS));
         assertEquals(
-            IConstants.CANTIDAD_REGISTROS_VACIA,
-            repositorio.buscar(IConstants.NOMBRE_INDICE_PRUEBA_NORMALIZADO)
+            0,
+            repositorio.buscar(NOMBRE_NORMALIZADO)
         );
     }
 
@@ -102,25 +112,20 @@ class RepositorioIndiceTest {
 
         assertThrows(
             NombreInvalidoException.class,
-            () -> repositorio.agregar(IConstants.NOMBRE_INDICE_PRUEBA_VACIO, IConstants.CANTIDAD_REGISTROS_VACIA)
+            () -> repositorio.agregar(NOMBRE_VACIO, 0)
         );
         assertThrows(
             NombreInvalidoException.class,
             () -> repositorio.agregar(
-                IConstants.CARACTER_PRUEBA_INDICE_REPETIDO.repeat(
-                    IConstants.LARGO_NOMBRE + IConstants.CANTIDAD_REGISTROS_PRUEBA_UNO
-                ),
-                IConstants.CANTIDAD_REGISTROS_VACIA
+                CARACTER_REPETIDO.repeat(IConstants.LARGO_NOMBRE + 1),
+                0
             )
         );
 
-        repositorio.agregar(IConstants.NOMBRE_INDICE_PRUEBA_A, IConstants.CANTIDAD_REGISTROS_VACIA);
+        repositorio.agregar(NOMBRE_A, 0);
         assertThrows(
             NombreRepetidoException.class,
-            () -> repositorio.agregar(
-                IConstants.NOMBRE_INDICE_PRUEBA_A,
-                IConstants.CANTIDAD_REGISTROS_PRUEBA_UNO
-            )
+            () -> repositorio.agregar(NOMBRE_A, 1)
         );
     }
 
@@ -129,11 +134,11 @@ class RepositorioIndiceTest {
         Path archivoIndice = obtenerRutaIndice();
         Files.write(
             archivoIndice,
-            new byte[] {(byte) IConstants.BYTE_NULO}
+            new byte[] {0}
         );
 
         assertThrows(ArchivoDanadoException.class, () -> crearRepositorio().existe(
-            IConstants.NOMBRE_INDICE_PRUEBA_A
+            NOMBRE_A
         ));
     }
 
@@ -154,7 +159,7 @@ class RepositorioIndiceTest {
     private static String leerNombreFijo(RandomAccessFile pArchivo) throws Exception {
         StringBuilder nombre = new StringBuilder(IConstants.LARGO_NOMBRE);
         for (
-            int indice = IConstants.CANTIDAD_REGISTROS_PRUEBA_VACIA;
+            int indice = 0;
             indice < IConstants.LARGO_NOMBRE;
             indice++
         ) {

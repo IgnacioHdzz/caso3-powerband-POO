@@ -11,17 +11,8 @@ public final class IConstants {
     public static final int BYTES_POSICION_INDICE = Long.BYTES;
     public static final int TAM_REGISTRO_INDICE =
         LARGO_NOMBRE * BYTES_POR_CARACTER_INDICE + BYTES_POSICION_INDICE;
-    public static final int DESPLAZAMIENTO_ULTIMO_CARACTER = 1;
     public static final char CARACTER_RELLENO_INDICE = ' ';
-    public static final long CANTIDAD_REGISTROS_VACIA = 0L;
-    public static final long CANTIDAD_REGISTROS_UNO = 1L;
     public static final long FACTOR_DUPLICACION_CORRIDAS = 2L;
-    public static final int CANTIDAD_REGISTROS_PRUEBA_VACIA = 0;
-    public static final int CANTIDAD_REGISTROS_PRUEBA_UNO = 1;
-    public static final int CANTIDAD_REGISTROS_PRUEBA_DOS = 2;
-    public static final int CANTIDAD_REGISTROS_PRUEBA_MUCHOS = 50;
-    public static final int CANTIDAD_REGISTROS_PRUEBA_IMPAR = 51;
-    public static final int CANTIDAD_ARCHIVOS_INDICE_FINAL = 1;
     public static final String RUTA_ARCHIVO_INDICE = "recordings.index";
     public static final String RUTA_CARPETA_TEMPORAL_INDICE = ".";
     public static final String NOMBRE_TEMPORAL_INDICE_1 = "recordings.index.tmp.1";
@@ -29,18 +20,6 @@ public final class IConstants {
     public static final String NOMBRE_TEMPORAL_INDICE_3 = "recordings.index.tmp.3";
     public static final String NOMBRE_TEMPORAL_INDICE_4 = "recordings.index.tmp.4";
     public static final String MODO_ARCHIVO_LECTURA = "r";
-    public static final String MODO_ARCHIVO_LECTURA_ESCRITURA = "rw";
-    public static final String PREFIJO_NOMBRE_PRUEBA_INDICE = "grabacion-";
-    public static final String NOMBRE_INDICE_PRUEBA_A = "zeta";
-    public static final String NOMBRE_INDICE_PRUEBA_B = "alfa";
-    public static final String NOMBRE_INDICE_PRUEBA_C = "beta";
-    public static final String NOMBRE_INDICE_PRUEBA_D = "delta";
-    public static final String NOMBRE_INDICE_PRUEBA_NO_EXISTE = "omega";
-    public static final String NOMBRE_INDICE_PRUEBA_VACIO = "   ";
-    public static final String NOMBRE_INDICE_PRUEBA_CON_ESPACIOS = "  epsilon  ";
-    public static final String NOMBRE_INDICE_PRUEBA_NORMALIZADO = "epsilon";
-    public static final String CARACTER_PRUEBA_INDICE_REPETIDO = "x";
-
     public static final String HOST_SUPERCOLLIDER = "127.0.0.1";
     public static final int PUERTO_SUPERCOLLIDER = 57110;
     public static final int PUERTO_MINIMO = 1;
@@ -96,7 +75,6 @@ public final class IConstants {
     public static final int CANTIDAD_LLAMADAS_PRESIONES_SIMULTANEAS = 4;
     public static final int CANTIDAD_INTENTOS_INICIALIZACION = 1;
     public static final int INDICE_CONTROL_PRIMARIO = 0;
-    public static final int INDICE_ELEMENTO_INICIAL = 0;
     public static final int DESPLAZAMIENTO_BYTE_ALTO_PCM = 1;
     public static final int CANTIDAD_BYTES_VACIA = 0;
     public static final int RESULTADO_LECTURA_FIN = -1;

@@ -13,20 +13,29 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import powerband.dto.RegistroIndice;
 import powerband.util.IConstants;
 
 class OrdenadorBalancedMergeTest {
+    private static final int CANTIDAD_CASO_VACIO = 0;
+    private static final int CANTIDAD_CASO_UNO = 1;
+    private static final int CANTIDAD_CASO_DOS = 2;
+    private static final int CANTIDAD_CASO_MUCHOS = 50;
+    private static final int CANTIDAD_CASO_IMPAR = 51;
+    private static final long CANTIDAD_ARCHIVOS_FINAL = 1;
+    private static final String PREFIJO_NOMBRE = "grabacion-";
+
     @TempDir
     private Path carpetaTemporal;
 
     @Test
     void ordenaCantidadesLimiteYListasGrandesIncluidoTamanoImpar() throws Exception {
         List<Integer> cantidades = List.of(
-            IConstants.CANTIDAD_REGISTROS_PRUEBA_VACIA,
-            IConstants.CANTIDAD_REGISTROS_PRUEBA_UNO,
-            IConstants.CANTIDAD_REGISTROS_PRUEBA_DOS,
-            IConstants.CANTIDAD_REGISTROS_PRUEBA_MUCHOS,
-            IConstants.CANTIDAD_REGISTROS_PRUEBA_IMPAR
+            CANTIDAD_CASO_VACIO,
+            CANTIDAD_CASO_UNO,
+            CANTIDAD_CASO_DOS,
+            CANTIDAD_CASO_MUCHOS,
+            CANTIDAD_CASO_IMPAR
         );
         Path archivoIndice = carpetaTemporal.resolve(IConstants.RUTA_ARCHIVO_INDICE);
         OrdenadorBalancedMerge ordenador = new OrdenadorBalancedMerge(carpetaTemporal);
@@ -36,7 +45,7 @@ class OrdenadorBalancedMergeTest {
             ordenador.ordenar(archivoIndice);
             verificarResultado(archivoIndice, cantidad);
             try (Stream<Path> archivos = Files.list(carpetaTemporal)) {
-                assertEquals(IConstants.CANTIDAD_ARCHIVOS_INDICE_FINAL, archivos.count());
+                assertEquals(CANTIDAD_ARCHIVOS_FINAL, archivos.count());
             }
         }
     }
@@ -57,10 +66,10 @@ class OrdenadorBalancedMergeTest {
         ) {
             for (
                 int indice = pCantidad;
-                indice > IConstants.CANTIDAD_REGISTROS_PRUEBA_VACIA;
+                indice > 0;
                 indice--
             ) {
-                int numero = indice - IConstants.CANTIDAD_REGISTROS_PRUEBA_UNO;
+                int numero = indice - 1;
                 escribirRegistro(salida, nombre(numero), numero);
             }
         }
@@ -69,7 +78,7 @@ class OrdenadorBalancedMergeTest {
     private static void verificarResultado(Path pArchivo, int pCantidad) throws Exception {
         List<String> nombresOrdenados = new ArrayList<>();
         for (
-            int indice = IConstants.CANTIDAD_REGISTROS_PRUEBA_VACIA;
+            int indice = 0;
             indice < pCantidad;
             indice++
         ) {
@@ -86,10 +95,11 @@ class OrdenadorBalancedMergeTest {
             IConstants.MODO_ARCHIVO_LECTURA
         )) {
             for (String nombreEsperado : nombresOrdenados) {
-                assertEquals(nombreEsperado, leerNombre(archivo));
+                RegistroIndice registro = RegistroIndice.leer(archivo);
+                assertEquals(nombreEsperado, registro.getNombre());
                 assertEquals(
-                    Long.parseLong(nombreEsperado.substring(IConstants.PREFIJO_NOMBRE_PRUEBA_INDICE.length())),
-                    archivo.readLong()
+                    Long.parseLong(nombreEsperado.substring(PREFIJO_NOMBRE.length())),
+                    registro.getPosicion()
                 );
             }
         }
@@ -100,33 +110,10 @@ class OrdenadorBalancedMergeTest {
         String pNombre,
         long pPosicion
     ) throws Exception {
-        pSalida.writeChars(pNombre);
-        for (int indice = pNombre.length(); indice < IConstants.LARGO_NOMBRE; indice++) {
-            pSalida.writeChar(IConstants.CARACTER_RELLENO_INDICE);
-        }
-        pSalida.writeLong(pPosicion);
-    }
-
-    private static String leerNombre(RandomAccessFile pArchivo) throws Exception {
-        StringBuilder nombre = new StringBuilder(IConstants.LARGO_NOMBRE);
-        for (
-            int indice = IConstants.CANTIDAD_REGISTROS_PRUEBA_VACIA;
-            indice < IConstants.LARGO_NOMBRE;
-            indice++
-        ) {
-            nombre.append(pArchivo.readChar());
-        }
-        while (
-            !nombre.isEmpty()
-                && nombre.charAt(nombre.length() - IConstants.CANTIDAD_REGISTROS_PRUEBA_UNO)
-                    == IConstants.CARACTER_RELLENO_INDICE
-        ) {
-            nombre.setLength(nombre.length() - IConstants.CANTIDAD_REGISTROS_PRUEBA_UNO);
-        }
-        return nombre.toString();
+        new RegistroIndice(pNombre, pPosicion).escribir(pSalida);
     }
 
     private static String nombre(int pNumero) {
-        return IConstants.PREFIJO_NOMBRE_PRUEBA_INDICE + pNumero;
+        return PREFIJO_NOMBRE + pNumero;
     }
 }

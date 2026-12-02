@@ -7,6 +7,7 @@ import java.io.RandomAccessFile;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.OptionalLong;
+import powerband.dto.RegistroIndice;
 import powerband.excepciones.ArchivoDanadoException;
 import powerband.excepciones.GrabacionNoEncontradaException;
 import powerband.excepciones.NombreInvalidoException;
@@ -50,7 +51,7 @@ public class RepositorioIndice {
             try (DataOutputStream salida = new DataOutputStream(
                 new FileOutputStream(archivoIndice.toFile(), true)
             )) {
-                escribirEntrada(salida, nombre, pPosicion);
+                new RegistroIndice(nombre, pPosicion).escribir(salida);
             }
         } catch (IOException pExcepcion) {
             throw new ArchivoDanadoException(IConstants.ERROR_ARCHIVO_INDICE_DANADO, pExcepcion);
@@ -85,26 +86,26 @@ public class RepositorioIndice {
             IConstants.MODO_ARCHIVO_LECTURA
         )) {
             long cantidadBytes = archivo.length();
-            if (cantidadBytes % IConstants.TAM_REGISTRO_INDICE != IConstants.CANTIDAD_REGISTROS_VACIA) {
+            if (cantidadBytes % IConstants.TAM_REGISTRO_INDICE != 0) {
                 throw new IOException(IConstants.ERROR_ARCHIVO_INDICE_DANADO);
             }
 
-            long indiceInferior = IConstants.CANTIDAD_REGISTROS_VACIA;
+            long indiceInferior = 0;
             long indiceSuperior =
-                cantidadBytes / IConstants.TAM_REGISTRO_INDICE - IConstants.CANTIDAD_REGISTROS_UNO;
+                cantidadBytes / IConstants.TAM_REGISTRO_INDICE - 1;
             while (indiceInferior <= indiceSuperior) {
                 long indiceMedio =
-                    indiceInferior + (indiceSuperior - indiceInferior) / IConstants.FACTOR_DUPLICACION_CORRIDAS;
+                    indiceInferior + (indiceSuperior - indiceInferior) / 2;
                 archivo.seek(indiceMedio * IConstants.TAM_REGISTRO_INDICE);
-                EntradaIndice entrada = leerEntrada(archivo);
-                int comparacion = pNombre.compareTo(entrada.nombre());
-                if (comparacion == IConstants.CANTIDAD_REGISTROS_VACIA) {
-                    return OptionalLong.of(entrada.posicion());
+                RegistroIndice registro = RegistroIndice.leer(archivo);
+                int comparacion = pNombre.compareTo(registro.getNombre());
+                if (comparacion == 0) {
+                    return OptionalLong.of(registro.getPosicion());
                 }
-                if (comparacion < IConstants.CANTIDAD_REGISTROS_VACIA) {
-                    indiceSuperior = indiceMedio - IConstants.CANTIDAD_REGISTROS_UNO;
+                if (comparacion < 0) {
+                    indiceSuperior = indiceMedio - 1;
                 } else {
-                    indiceInferior = indiceMedio + IConstants.CANTIDAD_REGISTROS_UNO;
+                    indiceInferior = indiceMedio + 1;
                 }
             }
             return OptionalLong.empty();
@@ -122,38 +123,5 @@ public class RepositorioIndice {
             throw new NombreInvalidoException(IConstants.ERROR_NOMBRE_INDICE_INVALIDO);
         }
         return nombre;
-    }
-
-    private static void escribirEntrada(
-        DataOutputStream pSalida,
-        String pNombre,
-        long pPosicion
-    ) throws IOException {
-        pSalida.writeChars(pNombre);
-        for (int indice = pNombre.length(); indice < IConstants.LARGO_NOMBRE; indice++) {
-            pSalida.writeChar(IConstants.CARACTER_RELLENO_INDICE);
-        }
-        pSalida.writeLong(pPosicion);
-    }
-
-    private static EntradaIndice leerEntrada(RandomAccessFile pArchivo) throws IOException {
-        StringBuilder nombre = new StringBuilder(IConstants.LARGO_NOMBRE);
-        for (int indice = IConstants.INDICE_ELEMENTO_INICIAL;
-             indice < IConstants.LARGO_NOMBRE;
-             indice++) {
-            nombre.append(pArchivo.readChar());
-        }
-        while (
-            !nombre.isEmpty()
-                && nombre.charAt(nombre.length() - IConstants.DESPLAZAMIENTO_ULTIMO_CARACTER)
-                    == IConstants.CARACTER_RELLENO_INDICE
-        ) {
-            nombre.setLength(nombre.length() - IConstants.DESPLAZAMIENTO_ULTIMO_CARACTER);
-        }
-        long posicion = pArchivo.readLong();
-        return new EntradaIndice(nombre.toString(), posicion);
-    }
-
-    private record EntradaIndice(String nombre, long posicion) {
     }
 }

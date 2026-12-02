@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import powerband.dto.RegistroIndice;
 import powerband.excepciones.ArchivoDanadoException;
 import powerband.util.IConstants;
 
@@ -46,13 +47,13 @@ public class OrdenadorBalancedMerge {
             }
 
             long cantidadRegistros = obtenerCantidadRegistros(pArchivo);
-            if (cantidadRegistros > IConstants.CANTIDAD_REGISTROS_VACIA) {
+            if (cantidadRegistros > 0) {
                 distribuirCorridasIniciales(pArchivo, cantidadRegistros);
                 Path entrada1 = archivoTemporal1;
                 Path entrada2 = archivoTemporal2;
                 Path salida1 = archivoTemporal3;
                 Path salida2 = archivoTemporal4;
-                long largoCorrida = IConstants.CANTIDAD_REGISTROS_UNO;
+                long largoCorrida = 1;
 
                 while (largoCorrida < cantidadRegistros) {
                     mezclarPasada(entrada1, entrada2, salida1, salida2, largoCorrida);
@@ -104,12 +105,12 @@ public class OrdenadorBalancedMerge {
         ) {
             boolean escribirEnPrimera = true;
             for (
-                long indice = IConstants.CANTIDAD_REGISTROS_VACIA;
+                long indice = 0;
                 indice < pCantidadRegistros;
                 indice++
             ) {
-                EntradaIndice registro = leerEntrada(entrada);
-                escribirEntrada(escribirEnPrimera ? salida1 : salida2, registro);
+                RegistroIndice registro = RegistroIndice.leer(entrada);
+                registro.escribir(escribirEnPrimera ? salida1 : salida2);
                 escribirEnPrimera = !escribirEnPrimera;
             }
         }
@@ -139,8 +140,8 @@ public class OrdenadorBalancedMerge {
         ) {
             boolean escribirEnPrimera = true;
             while (
-                registrosEntrada1 > IConstants.CANTIDAD_REGISTROS_VACIA
-                    && registrosEntrada2 > IConstants.CANTIDAD_REGISTROS_VACIA
+                registrosEntrada1 > 0
+                    && registrosEntrada2 > 0
             ) {
                 long largo1 = Math.min(pLargoCorrida, registrosEntrada1);
                 long largo2 = Math.min(pLargoCorrida, registrosEntrada2);
@@ -155,9 +156,9 @@ public class OrdenadorBalancedMerge {
             if (registrosRestantes > pLargoCorrida) {
                 throw new IOException(IConstants.ERROR_CORRIDAS_INDICE_INCOHERENTES);
             }
-            if (registrosRestantes > IConstants.CANTIDAD_REGISTROS_VACIA) {
+            if (registrosRestantes > 0) {
                 RandomAccessFile entradaRestante =
-                    registrosEntrada1 > IConstants.CANTIDAD_REGISTROS_VACIA ? entrada1 : entrada2;
+                    registrosEntrada1 > 0 ? entrada1 : entrada2;
                 DataOutputStream salida = escribirEnPrimera ? salida1 : salida2;
                 copiarCorrida(entradaRestante, salida, registrosRestantes);
             }
@@ -173,33 +174,33 @@ public class OrdenadorBalancedMerge {
     ) throws IOException {
         long restantes1 = pCantidad1;
         long restantes2 = pCantidad2;
-        EntradaIndice registro1 = restantes1 > IConstants.CANTIDAD_REGISTROS_VACIA
-            ? leerEntrada(pEntrada1)
+        RegistroIndice registro1 = restantes1 > 0
+            ? RegistroIndice.leer(pEntrada1)
             : null;
-        EntradaIndice registro2 = restantes2 > IConstants.CANTIDAD_REGISTROS_VACIA
-            ? leerEntrada(pEntrada2)
+        RegistroIndice registro2 = restantes2 > 0
+            ? RegistroIndice.leer(pEntrada2)
             : null;
 
         while (
-            restantes1 > IConstants.CANTIDAD_REGISTROS_VACIA
-                || restantes2 > IConstants.CANTIDAD_REGISTROS_VACIA
+            restantes1 > 0
+                || restantes2 > 0
         ) {
-            boolean tomarPrimero = restantes2 == IConstants.CANTIDAD_REGISTROS_VACIA
+            boolean tomarPrimero = restantes2 == 0
                 || (
-                    restantes1 > IConstants.CANTIDAD_REGISTROS_VACIA
-                        && registro1.nombre().compareTo(registro2.nombre()) <= IConstants.CANTIDAD_REGISTROS_VACIA
+                    restantes1 > 0
+                        && registro1.getNombre().compareTo(registro2.getNombre()) <= 0
                 );
             if (tomarPrimero) {
-                escribirEntrada(pSalida, registro1);
+                registro1.escribir(pSalida);
                 restantes1--;
-                registro1 = restantes1 > IConstants.CANTIDAD_REGISTROS_VACIA
-                    ? leerEntrada(pEntrada1)
+                registro1 = restantes1 > 0
+                    ? RegistroIndice.leer(pEntrada1)
                     : null;
             } else {
-                escribirEntrada(pSalida, registro2);
+                registro2.escribir(pSalida);
                 restantes2--;
-                registro2 = restantes2 > IConstants.CANTIDAD_REGISTROS_VACIA
-                    ? leerEntrada(pEntrada2)
+                registro2 = restantes2 > 0
+                    ? RegistroIndice.leer(pEntrada2)
                     : null;
             }
         }
@@ -212,51 +213,19 @@ public class OrdenadorBalancedMerge {
     ) throws IOException {
         for (
             long restantes = pCantidadRegistros;
-            restantes > IConstants.CANTIDAD_REGISTROS_VACIA;
+            restantes > 0;
             restantes--
         ) {
-            escribirEntrada(pSalida, leerEntrada(pEntrada));
+            RegistroIndice.leer(pEntrada).escribir(pSalida);
         }
     }
 
     private long obtenerCantidadRegistros(Path pArchivo) throws IOException {
         long cantidadBytes = Files.size(pArchivo);
-        if (cantidadBytes % IConstants.TAM_REGISTRO_INDICE != IConstants.CANTIDAD_REGISTROS_VACIA) {
+        if (cantidadBytes % IConstants.TAM_REGISTRO_INDICE != 0) {
             throw new IOException(IConstants.ERROR_ARCHIVO_INDICE_DANADO);
         }
         return cantidadBytes / IConstants.TAM_REGISTRO_INDICE;
-    }
-
-    private static EntradaIndice leerEntrada(RandomAccessFile pArchivo) throws IOException {
-        StringBuilder nombre = new StringBuilder(IConstants.LARGO_NOMBRE);
-        for (
-            int indice = IConstants.INDICE_ELEMENTO_INICIAL;
-            indice < IConstants.LARGO_NOMBRE;
-            indice++
-        ) {
-            nombre.append(pArchivo.readChar());
-        }
-        while (
-            !nombre.isEmpty()
-                && nombre.charAt(nombre.length() - IConstants.DESPLAZAMIENTO_ULTIMO_CARACTER)
-                    == IConstants.CARACTER_RELLENO_INDICE
-        ) {
-            nombre.setLength(nombre.length() - IConstants.DESPLAZAMIENTO_ULTIMO_CARACTER);
-        }
-        return new EntradaIndice(nombre.toString(), pArchivo.readLong());
-    }
-
-    private static void escribirEntrada(DataOutputStream pSalida, EntradaIndice pEntrada)
-        throws IOException {
-        pSalida.writeChars(pEntrada.nombre());
-        for (
-            int indice = pEntrada.nombre().length();
-            indice < IConstants.LARGO_NOMBRE;
-            indice++
-        ) {
-            pSalida.writeChar(IConstants.CARACTER_RELLENO_INDICE);
-        }
-        pSalida.writeLong(pEntrada.posicion());
     }
 
     private static DataOutputStream crearSalida(Path pArchivo) throws IOException {
@@ -292,8 +261,5 @@ public class OrdenadorBalancedMerge {
             pFalloPrevio.addSuppressed(pExcepcion);
             return pFalloPrevio;
         }
-    }
-
-    private record EntradaIndice(String nombre, long posicion) {
     }
 }
