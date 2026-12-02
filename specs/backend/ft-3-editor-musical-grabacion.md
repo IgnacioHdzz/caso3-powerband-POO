@@ -1,7 +1,7 @@
 ---
 id: ft-3
 layer: backend
-status: approved
+status: done
 ---
 
 # Servicio de grabación musical

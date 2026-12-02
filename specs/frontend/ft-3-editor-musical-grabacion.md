@@ -1,7 +1,7 @@
 ---
 id: ft-3
 layer: frontend
-status: approved
+status: done
 ---
 
 # Editor musical y grabación
