@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import powerband.dto.EncabezadoGrabacion;
 import powerband.dto.EventoMusical;
+import powerband.excepciones.ArchivoDanadoException;
 import powerband.excepciones.NombreInvalidoException;
 import powerband.util.IConstants;
 
@@ -104,6 +105,82 @@ class RepositorioMusicaTest {
                 numeroComando,
                 FECHA_GRABACION_MS
             )
+        );
+    }
+
+    @Test
+    void lectorSecuencialLeeSoloLosComandosDelEncabezado() throws Exception {
+        RepositorioMusica repositorio =
+            new RepositorioMusica(carpetaTemporal.resolve(IConstants.RUTA_ARCHIVO_MUSICA));
+        long primerEncabezado = repositorio.agregarEncabezadoProvisional();
+        EventoMusical primero = eventoPiano();
+        EventoMusical segundo = new EventoMusical(
+            25L,
+            IConstants.SYNTH_BAJO,
+            EventoMusical.Accion.DISPARO,
+            43,
+            450,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        );
+        long primerComando = repositorio.agregarComando(primero);
+        long ultimoComando = repositorio.agregarComando(segundo);
+        repositorio.completarEncabezado(
+            primerEncabezado,
+            NOMBRE_GRABACION,
+            primerComando,
+            ultimoComando,
+            FECHA_GRABACION_MS
+        );
+
+        long segundoEncabezado = repositorio.agregarEncabezadoProvisional();
+        long comandoOtraGrabacion = repositorio.agregarComando(eventoPiano());
+        repositorio.completarEncabezado(
+            segundoEncabezado,
+            "Otra",
+            comandoOtraGrabacion,
+            comandoOtraGrabacion,
+            FECHA_GRABACION_MS
+        );
+
+        try (RepositorioMusica.LectorComandos lector =
+                 repositorio.abrirLectorComandos(repositorio.leerEncabezado(primerEncabezado))) {
+            assertEventoIgual(primero, lector.leerSiguiente());
+            assertEventoIgual(segundo, lector.leerSiguiente());
+            assertNull(lector.leerSiguiente());
+        }
+    }
+
+    @Test
+    void lectorSecuencialRechazaLimitesQueNoCoincidenConElEncabezado() throws Exception {
+        RepositorioMusica repositorio =
+            new RepositorioMusica(carpetaTemporal.resolve(IConstants.RUTA_ARCHIVO_MUSICA));
+        long numeroEncabezado = repositorio.agregarEncabezadoProvisional();
+        long numeroComando = repositorio.agregarComando(eventoPiano());
+        repositorio.completarEncabezado(
+            numeroEncabezado,
+            NOMBRE_GRABACION,
+            numeroComando,
+            numeroComando,
+            FECHA_GRABACION_MS
+        );
+        EncabezadoGrabacion encabezado = repositorio.leerEncabezado(numeroEncabezado);
+        EncabezadoGrabacion encabezadoConLimiteAlterado = new EncabezadoGrabacion(
+            encabezado.numeroRegistro(),
+            encabezado.nombre(),
+            encabezado.primerRegistroComando(),
+            encabezado.ultimoRegistroComando() + 1,
+            encabezado.fechaMs()
+        );
+
+        org.junit.jupiter.api.Assertions.assertThrows(
+            ArchivoDanadoException.class,
+            () -> repositorio.abrirLectorComandos(encabezadoConLimiteAlterado)
         );
     }
 

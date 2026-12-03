@@ -1,5 +1,8 @@
 package powerband.repository;
 
+import java.io.BufferedInputStream;
+import java.io.DataInput;
+import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.file.Files;
@@ -152,6 +155,35 @@ public class RepositorioMusica {
         }
     }
 
+    public synchronized LectorComandos abrirLectorComandos(EncabezadoGrabacion pEncabezado)
+        throws ArchivoDanadoException {
+        Objects.requireNonNull(pEncabezado);
+        DataInputStream entrada = null;
+        try {
+            long cantidadBytes = Files.size(archivoMusica);
+            if (cantidadBytes % IConstants.TAM_REGISTRO_MUSICA != 0) {
+                throw new IOException(IConstants.ERROR_REGISTRO_MUSICA_INVALIDO);
+            }
+            EncabezadoGrabacion encabezadoReal = leerEncabezado(pEncabezado.numeroRegistro());
+            if (!encabezadoReal.equals(pEncabezado)) {
+                throw new IOException(IConstants.ERROR_REGISTRO_MUSICA_INVALIDO);
+            }
+            entrada = new DataInputStream(new BufferedInputStream(Files.newInputStream(archivoMusica)));
+            entrada.skipNBytes(offsetRegistro(encabezadoReal.primerRegistroComando()));
+            return new LectorComandos(entrada, encabezadoReal.ultimoRegistroComando()
+                - encabezadoReal.primerRegistroComando() + 1);
+        } catch (IOException pExcepcion) {
+            if (entrada != null) {
+                try {
+                    entrada.close();
+                } catch (IOException pErrorCierre) {
+                    pExcepcion.addSuppressed(pErrorCierre);
+                }
+            }
+            throw new ArchivoDanadoException(IConstants.ERROR_ARCHIVO_MUSICA_DANADO, pExcepcion);
+        }
+    }
+
     public synchronized void truncarHasta(long pLongitudBytes) throws ArchivoDanadoException {
         try (RandomAccessFile archivo = abrirParaLecturaEscritura()) {
             validarLongitud(archivo);
@@ -258,7 +290,7 @@ public class RepositorioMusica {
         }
     }
 
-    private static String leerNombreFijo(RandomAccessFile pArchivo) throws IOException {
+    private static String leerNombreFijo(DataInput pArchivo) throws IOException {
         StringBuilder nombre = new StringBuilder(IConstants.LARGO_NOMBRE);
         for (int indice = 0; indice < IConstants.LARGO_NOMBRE; indice++) {
             nombre.append(pArchivo.readChar());
@@ -270,7 +302,7 @@ public class RepositorioMusica {
         return nombre.toString();
     }
 
-    private static EventoMusical leerComando(RandomAccessFile pArchivo) throws IOException {
+    private static EventoMusical leerComando(DataInput pArchivo) throws IOException {
         if (pArchivo.readByte() != IConstants.TIPO_REGISTRO_COMANDO) {
             throw new IOException(IConstants.ERROR_REGISTRO_MUSICA_INVALIDO);
         }
@@ -290,6 +322,11 @@ public class RepositorioMusica {
         Float amplitud1 = leerDecimal(pArchivo.readFloat());
         Float amplitud2 = leerDecimal(pArchivo.readFloat());
         Float amplitud3 = leerDecimal(pArchivo.readFloat());
+        int bytesRelleno = IConstants.TAM_REGISTRO_MUSICA
+            - IConstants.BYTES_DATOS_COMANDO_MUSICA;
+        for (int indice = 0; indice < bytesRelleno; indice++) {
+            pArchivo.readByte();
+        }
         return new EventoMusical(
             instanteMs,
             tipoSynth,
@@ -357,5 +394,48 @@ public class RepositorioMusica {
             throw new NombreInvalidoException(IConstants.ERROR_NOMBRE_GRABACION_INVALIDO);
         }
         return nombre;
+    }
+
+    public static final class LectorComandos implements AutoCloseable {
+        private final DataInputStream entrada;
+        private long comandosRestantes;
+        private boolean cerrado;
+
+        private LectorComandos(DataInputStream pEntrada, long pComandosRestantes) {
+            entrada = pEntrada;
+            comandosRestantes = pComandosRestantes;
+        }
+
+        public EventoMusical leerSiguiente() throws ArchivoDanadoException {
+            if (cerrado || comandosRestantes == 0) {
+                return null;
+            }
+            try {
+                EventoMusical evento = leerComando(entrada);
+                comandosRestantes--;
+                return evento;
+            } catch (IOException pExcepcion) {
+                throw new ArchivoDanadoException(
+                    IConstants.ERROR_ARCHIVO_MUSICA_DANADO,
+                    pExcepcion
+                );
+            }
+        }
+
+        @Override
+        public void close() throws ArchivoDanadoException {
+            if (cerrado) {
+                return;
+            }
+            cerrado = true;
+            try {
+                entrada.close();
+            } catch (IOException pExcepcion) {
+                throw new ArchivoDanadoException(
+                    IConstants.ERROR_ARCHIVO_MUSICA_DANADO,
+                    pExcepcion
+                );
+            }
+        }
     }
 }
