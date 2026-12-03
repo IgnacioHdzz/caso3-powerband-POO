@@ -14,6 +14,7 @@ import powerband.model.ComandoBajo;
 import powerband.model.ComandoOrgano;
 import powerband.model.ComandoPiano;
 import powerband.service.ClienteSuperCollider;
+import powerband.service.Reproductor;
 import powerband.service.ServicioGrabacion;
 import powerband.repository.RepositorioIndice;
 import powerband.repository.RepositorioLista;
@@ -82,23 +83,37 @@ public final class Main {
     }
 
     private static void ejecutarEditor(ClienteSuperCollider pCliente) {
+        RepositorioMusica repositorioMusica = new RepositorioMusica();
+        RepositorioIndice repositorioIndice = new RepositorioIndice();
+        RepositorioLista repositorioLista = new RepositorioLista();
         ServicioGrabacion servicioGrabacion = new ServicioGrabacion(
             pCliente,
-            new RepositorioMusica(),
-            new RepositorioIndice(),
-            new RepositorioLista(),
+            repositorioMusica,
+            repositorioIndice,
+            repositorioLista,
             () -> java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime()),
             java.time.Clock.systemDefaultZone()
         );
+        ComandoOrgano comandoOrgano = new ComandoOrgano(pCliente);
+        ComandoBajo comandoBajo = new ComandoBajo(pCliente);
+        Reproductor reproductor = new Reproductor(
+            repositorioIndice,
+            repositorioMusica,
+            new ComandoPiano(pCliente),
+            comandoBajo,
+            new ComandoOrgano(pCliente)
+        );
         List<Instrumento> instrumentos = new ArrayList<>();
-        instrumentos.add(new InstrumentoControl(new ComandoOrgano(pCliente)));
-        instrumentos.add(new InstrumentoMicrofono(new ComandoBajo(pCliente)));
+        instrumentos.add(new InstrumentoControl(comandoOrgano));
+        instrumentos.add(new InstrumentoMicrofono(comandoBajo));
         List<Instrumento> iniciados = iniciarInstrumentosIndependientemente(instrumentos);
 
         SwingUtilities.invokeLater(() -> {
             VentanaEditor ventana = new VentanaEditor(
                 pCliente,
                 servicioGrabacion,
+                reproductor,
+                repositorioLista,
                 () -> cerrarEditor(servicioGrabacion, iniciados, pCliente)
             );
             ventana.setVisible(true);
