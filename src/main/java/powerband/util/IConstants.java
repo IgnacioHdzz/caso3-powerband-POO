@@ -80,6 +80,7 @@ public final class IConstants {
     public static final String NOMBRE_HILO_CONTROL = "LectorControl";
     public static final String NOMBRE_HILO_MICROFONO = "LectorMicrofono";
     public static final String NOMBRE_HILO_CIERRE_INSTRUMENTOS = "CierreInstrumentos";
+    public static final String NOMBRE_HILO_REPRODUCTOR = "ReproductorMusical";
     public static final int INDICE_ARGUMENTO_INICIAL = 0;
     public static final int INDICE_ARGUMENTO_PUERTO = 1;
     public static final int CANTIDAD_ARGUMENTOS_NINGUNO = 0;
@@ -114,6 +115,10 @@ public final class IConstants {
     public static final int TERCERA_MAYOR_SEMITONOS = 4;
     public static final int TERCERA_MENOR_SEMITONOS = 3;
     public static final int CANTIDAD_PARCIALES = 3;
+    public static final int BYTES_DATOS_COMANDO_MUSICA =
+        Byte.BYTES + Long.BYTES + Byte.BYTES + Byte.BYTES
+            + Integer.BYTES + Integer.BYTES + Integer.BYTES
+            + 2 * CANTIDAD_PARCIALES * Float.BYTES;
     public static final int NOTA_CONTROL_CRUZ = 60;
     public static final int NOTA_CONTROL_CIRCULO = 62;
     public static final int NOTA_CONTROL_CUADRADO = 64;
@@ -273,8 +278,30 @@ public final class IConstants {
     public static final String ETIQUETA_NOTA_MONITOR = "Nota ";
     public static final String SEPARADOR_MONITOR = " | ";
     public static final String SUFIJO_INSTANTE_MONITOR = " ms";
+    public static final String TEXTO_BOTON_CARGAR = "Cargar";
+    public static final String TEXTO_BOTON_REPRODUCIR = "Reproducir";
+    public static final String TEXTO_BOTON_DETENER_REPRODUCCION = "Detener reproducción";
+    public static final String TEXTO_GRABACION_CARGADA = "Grabación cargada: ";
+    public static final String TEXTO_GRABACION_SIN_CARGAR = "Ninguna";
+    public static final String TITULO_DIALOGO_CARGAR = "Cargar grabación";
+    public static final String FORMATO_FECHA_GRABACION = "dd/MM/yyyy HH:mm:ss";
+    public static final String IDIOMA_FECHA_GRABACION = "es";
+    public static final String ESTADO_REPRODUCIENDO = "Reproduciendo";
+    public static final String ESTADO_REPRODUCCION_FINALIZADA = "Reproducción finalizada";
+    public static final String ESTADO_REPRODUCCION_DETENIDA = "Reproducción detenida";
+    public static final String ESTADO_ERROR_REPRODUCCION = "Error de reproducción: ";
     public static final String ERROR_ARCHIVO_INDICE_DANADO = "El archivo del índice está dañado.";
     public static final String ERROR_ARCHIVO_MUSICA_DANADO = "El archivo de música está dañado.";
+    public static final String ERROR_REPRODUCCION_ACTIVA = "Ya hay una reproducción en curso.";
+    public static final String ERROR_REPRODUCCION_NO_CARGADA = "No hay una grabación cargada.";
+    public static final String ERROR_OYENTE_REPRODUCCION_NO_CONFIGURADO =
+        "No se configuró el aviso de finalización de la reproducción.";
+    public static final String ERROR_ARCHIVO_REPRODUCCION_INVALIDO =
+        "La grabación contiene parámetros incompletos o inválidos.";
+    public static final String MENSAJE_NO_HAY_GRABACIONES = "No hay grabaciones guardadas.";
+    public static final String MENSAJE_SELECCIONAR_GRABACION = "Seleccione una grabación:";
+    public static final String SEPARADOR_FECHA_GRABACION = " (";
+    public static final String CIERRE_FECHA_GRABACION = ")";
     public static final String ERROR_ARCHIVO_LISTA_DANADO = "El archivo de la lista está dañado.";
     public static final String ERROR_RUTA_MUSICA_NULA = "La ruta del archivo de música no puede ser nula.";
     public static final String ERROR_RUTA_LISTA_NULA = "La ruta del archivo de lista no puede ser nula.";
