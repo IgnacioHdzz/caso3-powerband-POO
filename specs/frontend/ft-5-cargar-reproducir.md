@@ -1,7 +1,7 @@
 ---
 id: ft-5
 layer: frontend
-status: draft
+status: approved
 ---
 
 # Cargar y reproducir grabaciones
@@ -33,6 +33,7 @@ status: draft
 - El control cambia de `Reproducir` a `Detener reproducción` al iniciar y vuelve al estado normal cuando la reproducción termina, falla o es detenida.
 - Mientras se graba, reproducir está deshabilitado; mientras se reproduce, grabar está deshabilitado. La ventana no inicia operaciones simultáneas.
 - Las notificaciones del hilo de reproducción actualizan Swing mediante `SwingUtilities.invokeLater`; el monitor y el cierre existentes conservan su comportamiento.
+- Mientras no haya una grabación cargada, `Reproducir` está deshabilitado.
 
 ## Assets
 

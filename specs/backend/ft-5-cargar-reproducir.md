@@ -1,7 +1,7 @@
 ---
 id: ft-5
 layer: backend
-status: draft
+status: approved
 ---
 
 # Cargar y reproducir grabaciones
@@ -30,10 +30,10 @@ status: draft
 
 - Cargar una grabación busca su nombre en el índice y conserva el encabezado leído; un nombre ausente propaga `GrabacionNoEncontradaException`.
 - Reproducir entrega los eventos en el orden del archivo y cada uno llega al comando piano, bajo u órgano que corresponde a su synth, conservando acción, nota, parámetros y valores `null`.
-- El reproductor espera cada timestamp relativo desde el inicio monotónico de la reproducción. Las pruebas verifican intervalos con la tolerancia configurada en `IConstants`; el tiempo de ejecución de un comando anterior no se acumula como atraso.
+- El reproductor espera cada timestamp relativo desde el inicio monotónico de la reproducción. Las pruebas verifican intervalos con una tolerancia definida en la prueba; el tiempo de ejecución de un comando anterior no se acumula como atraso.
 - Reproducir termina al procesar el último comando, cierra el lector y notifica el fin. Un archivo malformado o un error de acceso propaga `ArchivoDanadoException`.
 - Detener interrumpe una espera en curso, no entrega los comandos posteriores y libera las notas de órgano que permanecían activas.
-- Un synth desconocido o parámetros de arreglo incompletos no se enrutan a otro comando ni se convierten en éxito.
+- Un comando con un código de synth desconocido o con parámetros de arreglo incompletos indica un archivo dañado: la reproducción se detiene, libera las notas de órgano activas y propaga `ArchivoDanadoException`.
 
 ## Assets
 

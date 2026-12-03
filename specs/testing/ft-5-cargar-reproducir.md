@@ -25,8 +25,8 @@ status: draft
 
 - Usar `@TempDir` para aislar música, índice, lista y temporales; no leer ni modificar los archivos de producción.
 - Reproducir una grabación entrega todos los eventos en orden, exactamente una vez, al falso correspondiente al synth y con acción, nota y parámetros originales, incluidos los valores `null`.
-- Verificar al menos dos intervalos no nulos con reloj monotónico y tolerancia máxima definida por `IConstants`; la medición comprueba los plazos desde el inicio de la reproducción y no suma el tiempo de ejecución de llamadas anteriores.
-- Detener durante una espera interrumpe el hilo dentro del límite de `TIMEOUT_PRUEBA_MS`, evita entregar eventos posteriores y genera `NOTE_OFF` para toda nota de órgano que quedó activa.
+- Verificar al menos dos intervalos no nulos con reloj monotónico y una tolerancia definida como constante de la clase de prueba (no en `IConstants`); la medición comprueba los plazos desde el inicio de la reproducción y no suma el tiempo de ejecución de llamadas anteriores.
+- Detener durante una espera interrumpe el hilo dentro del límite de un tiempo límite definido en la clase de prueba, evita entregar eventos posteriores y genera `NOTE_OFF` para toda nota de órgano que quedó activa.
 - Una grabación ausente produce `GrabacionNoEncontradaException`; un archivo musical truncado o malformado produce `ArchivoDanadoException`. Ningún error se registra como reproducción completada.
 - El lector se cierra al finalizar y al detener; las pruebas no dependen de Swing, sockets, SuperCollider ni dispositivos.
 
