@@ -1,7 +1,7 @@
 ---
 id: ft-5
 layer: database
-status: approved
+status: done
 ---
 
 # Lectura secuencial para reproducción

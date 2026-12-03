@@ -1,7 +1,7 @@
 ---
 id: ft-5
 layer: frontend
-status: approved
+status: done
 ---
 
 # Cargar y reproducir grabaciones

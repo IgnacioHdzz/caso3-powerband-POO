@@ -1,7 +1,7 @@
 ---
 id: ft-5
 layer: testing
-status: approved
+status: done
 ---
 
 # Pruebas de carga y reproducción
