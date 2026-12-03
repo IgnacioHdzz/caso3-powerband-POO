@@ -13,12 +13,12 @@ La aplicación tiene una ventana Swing en `src/main/java/powerband/ui/` y selecc
 - Las formas posicionales históricas `host` y `host port` siguen ejecutando la demo.
 - `seleccionarOpciones(String[] pArgs)` analiza los argumentos. `ModoEjecucion` y `OpcionesEjecucion` son tipos anidados package-private, probados en `MainTest`.
 
-[`VentanaEditor`](../../src/main/java/powerband/ui/VentanaEditor.java) implementa `IObservadorComandos`; `VentanaEditor(ClienteSuperCollider pClienteSuperCollider, ServicioGrabacion pServicioGrabacion, Runnable pAlCerrar)` construye el editor y `actualizar(EventoMusical pEvento)` agrega el evento al monitor Swing. Muestra como máximo `IConstants.MAX_COMANDOS_MONITOR` eventos recientes y despacha las actualizaciones al Event Dispatch Thread.
+[`VentanaEditor`](../../src/main/java/powerband/ui/VentanaEditor.java) implementa `IObservadorComandos`; recibe `ClienteSuperCollider`, `ServicioGrabacion`, `Reproductor`, `RepositorioLista` y el callback de cierre. Además del monitor Swing, presenta `Cargar`, el control de grabación, `Reproducir`/`Detener reproducción` y el nombre cargado. Las opciones se leen en orden cronológico desde `RepositorioLista` y muestran fecha/hora local. Las notificaciones del reproductor se aplican con `SwingUtilities.invokeLater`.
 
-Al cerrar, la ventana se desregistra y delega a `Main` descartar grabaciones pendientes, detener instrumentos iniciados y cerrar el cliente. El monitor no introduce dependencias desde los instrumentos a Swing.
+La ventana bloquea grabar durante la reproducción y reproducir durante la grabación. Al cerrar, se desregistra, detiene y espera la limpieza del reproductor, y delega a `Main` descartar grabaciones pendientes, detener instrumentos iniciados y cerrar el cliente. El monitor no introduce dependencias desde los instrumentos a Swing.
 
 ## Dependencias y límites
 
-- Antes de editar, revisar [`VentanaEditor.java`](../../src/main/java/powerband/ui/VentanaEditor.java), `Main.java`, [`IConstants.java`](../../src/main/java/powerband/util/IConstants.java), `ServicioGrabacion.java` y las specs aprobadas FT-2/FT-3.
+- Antes de editar, revisar [`VentanaEditor.java`](../../src/main/java/powerband/ui/VentanaEditor.java), `Main.java`, [`IConstants.java`](../../src/main/java/powerband/util/IConstants.java), `ServicioGrabacion.java`, `Reproductor.java` y las specs aprobadas afectadas.
 - `Main` instancia `InstrumentoControl` con `ComandoOrgano` e `InstrumentoMicrofono` con `ComandoBajo`; los fallos de inicialización se informan de forma independiente.
 - Swing y la persistencia usan la biblioteca estándar. No afirmar que las pruebas validan dispositivos físicos o integración real con `scsynth`.

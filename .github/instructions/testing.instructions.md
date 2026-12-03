@@ -19,12 +19,13 @@ Las pruebas están en `src/test/java/powerband/`, reflejando los paquetes de pro
 - [`RepositorioMusicaTest`](../../src/test/java/powerband/repository/RepositorioMusicaTest.java): tamaño de 96 bytes, encabezado, límites de comandos, lectura equivalente, parámetros `null` y nombre inválido; usa `@TempDir`.
 - [`RepositorioListaTest`](../../src/test/java/powerband/repository/RepositorioListaTest.java): tamaño fijo, lectura de nombres/fechas y orden cronológico; usa `@TempDir`.
 - [`ServicioGrabacionTest`](../../src/test/java/powerband/service/ServicioGrabacionTest.java): tiempos relativos, finalización, duplicados/invalidación, descarte, lista e ingreso concurrente de eventos; usa `@TempDir`, `Clock.fixed` y transporte OSC falso.
+- [`ReproductorTest`](../../src/test/java/powerband/service/ReproductorTest.java): despacho de eventos y parámetros por synth, plazos monotónicos, interrupción y liberación del órgano; usa `@TempDir`, cliente con transporte falso y comandos synth falsos.
 - [`LectorOsc`](../../src/test/java/powerband/helpers/LectorOsc.java): decodifica dirección y argumentos OSC capturados; métodos públicos `static String leerDireccion(byte[] pMensaje)` y `static List<Object> leerArgumentos(byte[] pMensaje)`.
 - [`TransporteOscFalso`](../../src/test/java/powerband/helpers/TransporteOscFalso.java): transporte sustituible; constructor público `TransporteOscFalso()`, métodos `void enviar(byte[] pMensaje) throws IOException`, `void fallarUnaVez(IOException pFallo)` y `List<byte[]> obtenerMensajes()`.
 - [`ComandoSynthFalso`](../../src/test/java/powerband/instrumentos/ComandoSynthFalso.java): doble de `ComandoSynth`; implementa `void ejecutar(EventoMusical.Accion pAccion, int pNota, Integer pDuracionMs, Integer pTercera, float[] pRatios, float[] pAmplitudes)` y guarda una instantánea de cada llamada.
 - Los dobles internos de `InstrumentoControlTest` simulan estado, bloqueo y desconexión del control; los de `InstrumentoTest` simulan fuente ausente y lectura/cierre de audio; `MainTest.InstrumentoFalso` simula disponibilidad individual. `ComandoSynthFalso.Llamada` es el record de argumentos capturados.
 
-La última ejecución de `mvn test` tras FT-3 fue **50 pruebas aprobadas, 0 fallidas**. Las pruebas de persistencia usan archivos temporales aislados; la suite de instrumentos usa fuentes falsas y no verifica físicamente `scsynth`, el control ni el micrófono, ni la interfaz Swing de FT-3, que se valida manualmente.
+La última ejecución focalizada de FT-5 (`mvn -q "-Dtest=RepositorioMusicaTest,ReproductorTest" test`) ejecutó 8 pruebas y tuvo 1 error: `ReproductorTest.reproduceEventosEnOrdenEnElSynthCorrectoYConservaNulos` falla con `NullPointerException` en `eventoOrgano` al evaluar una rama nullable del fixture de prueba. No se ha ejecutado la suite completa tras FT-5. Las pruebas de persistencia usan archivos temporales aislados; las pruebas de audio no verifican físicamente `scsynth`, el control ni el micrófono.
 
 ## Reglas para pruebas nuevas
 
@@ -33,4 +34,5 @@ La última ejecución de `mvn test` tras FT-3 fue **50 pruebas aprobadas, 0 fall
 - Para música/lista/grabación, usar rutas bajo `@TempDir`, inspeccionar registros binarios completos y usar `Clock.fixed` y relojes monotónicos inyectados para timestamps deterministas.
 - No crear sockets/hardware reales. Usar `TransporteOscFalso`, `LectorOsc`, `ComandoSynthFalso`, fuentes sustituibles y reloj monotónico inyectado donde corresponda.
 - Para concurrencia/cierre, coordinar con latches y timeout acotado; evitar `Thread.sleep` para medir algoritmos o tiempo.
+- Las pruebas de reproducción no crean `VentanaEditor`; utilizan repositorios temporales, `Oyente` de prueba y `ComandoSynth` falsos.
 - Revisar la spec aprobada del feature y no debilitar ni omitir pruebas que fallen. Ejecutar primero pruebas focalizadas y después `mvn test` para la validación completa.
