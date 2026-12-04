@@ -9,6 +9,7 @@ import powerband.excepciones.DispositivoNoDisponibleException;
 import powerband.excepciones.PowerBandException;
 import powerband.instrumentos.Instrumento;
 import powerband.instrumentos.InstrumentoControl;
+import powerband.instrumentos.InstrumentoMezcladora;
 import powerband.instrumentos.InstrumentoMicrofono;
 import powerband.model.ComandoBajo;
 import powerband.model.ComandoOrgano;
@@ -106,6 +107,7 @@ public final class Main {
         List<Instrumento> instrumentos = new ArrayList<>();
         instrumentos.add(new InstrumentoControl(comandoOrgano));
         instrumentos.add(new InstrumentoMicrofono(comandoBajo));
+        instrumentos.add(new InstrumentoMezcladora(new ComandoPiano(pCliente)));
         List<Instrumento> iniciados = iniciarInstrumentosIndependientemente(instrumentos);
 
         SwingUtilities.invokeLater(() -> {
@@ -185,6 +187,7 @@ public final class Main {
         List<Instrumento> instrumentos = new ArrayList<>();
         instrumentos.add(new InstrumentoControl(new ComandoOrgano(pCliente)));
         instrumentos.add(new InstrumentoMicrofono(new ComandoBajo(pCliente)));
+        instrumentos.add(new InstrumentoMezcladora(new ComandoPiano(pCliente)));
 
         List<Instrumento> iniciados = iniciarInstrumentosIndependientemente(instrumentos);
         if (iniciados.isEmpty()) {
