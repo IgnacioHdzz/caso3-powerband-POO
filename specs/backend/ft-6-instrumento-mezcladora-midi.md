@@ -1,7 +1,7 @@
 ---
 id: ft-6
 layer: backend
-status: draft
+status: approved
 ---
 
 # Instrumento mezcladora MIDI
@@ -19,7 +19,7 @@ status: draft
 
 ## Outputs
 
-- Llamadas a `ComandoPiano.disparar(int pNota, int pDuracionMs, boolean pEsMayor)`.
+- Llamadas a `obtenerComandoSynth().ejecutar(EventoMusical.Accion.DISPARO, nota, duracionMs, tercera, null, null)`, igual que `InstrumentoMicrofono`: la tercera es 4 para mayor y 3 para menor (constantes en `IConstants`). En `Main` el instrumento se construye con un `ComandoPiano`, pero la clase solo depende de `ComandoSynth`.
 - `DispositivoNoDisponibleException` si no existe un dispositivo MIDI elegible o no se puede abrir/configurar.
 
 ## Test criteria
@@ -33,6 +33,7 @@ status: draft
 - Los dos `CONTROL_CHANGE` con controlador 0 se distinguen únicamente por canal: el canal de volumen no altera la cualidad mayor/menor y el canal del crossfader no altera la duración.
 - Se ignoran controladores 32 o superiores, pads en otros canales y cualquier mensaje que no esté definido en el mapeo.
 - Los canales, controladores, escala, duraciones y umbral se obtienen de `IConstants`; no se agregan dependencias MIDI.
+- Si `ejecutar` lanza `PowerBandException` dentro del `Receiver`, el error se informa como en `InstrumentoMicrofono` (`System.err` con `IConstants.ERROR_INTERNO_INSTRUMENTO`) y el instrumento sigue procesando los mensajes siguientes. `detener()` sin haber iniciado no falla.
 
 ## Assets
 
@@ -44,7 +45,7 @@ status: draft
 
 - Java 25; agregar `src/main/java/powerband/instrumentos/InstrumentoMezcladora.java` y las constantes FT-6 necesarias en `src/main/java/powerband/util/IConstants.java`.
 - Extender `Instrumento`, conservar recursos en campos privados e implementar `iniciar()`/`detener()` conforme a su contrato. Usar `javax.sound.midi` sin librerías nuevas.
-- En el callback propio del instrumento, aceptar solo los estados y canales descritos; para cada pad válido llamar únicamente a `ComandoPiano.disparar(...)`.
+- En el callback propio del instrumento, aceptar solo los estados y canales descritos; para cada pad válido llamar únicamente a obtenerComandoSynth().ejecutar(...) con la acción DISPARO.
 - Obtener y mantener el `Receiver` del instrumento de forma que las pruebas puedan entregarle mensajes sin abrir hardware. No trasladar el procesamiento a un hilo propio.
 - Mantener nombres, parámetros y mensajes del proyecto en español, con prefijo `p` para cada parámetro, y propagar explícitamente fallos de dispositivo.
 

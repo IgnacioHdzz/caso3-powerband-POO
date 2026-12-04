@@ -1,7 +1,7 @@
 ---
 id: ft-6
 layer: testing
-status: draft
+status: approved
 ---
 
 # Pruebas de mezcladora MIDI
@@ -19,7 +19,7 @@ status: draft
 
 ## Outputs
 
-- Pruebas JUnit 5 en `src/test/java/powerband/instrumentos/InstrumentoMezcladoraTest.java` y cobertura de integración en `src/test/java/powerband/MainTest.java`.
+- Pruebas JUnit 5 en `src/test/java/powerband/instrumentos/InstrumentoMezcladoraTest.java`.
 - Verificación observable de notas, duración, cualidad del acorde, mensajes ignorados y continuidad de inicio.
 
 ## Test criteria
@@ -32,7 +32,8 @@ status: draft
 - Comprobar que controladores 32 o superiores y pads en canales distintos al configurado no producen disparos ni cambios de parámetros.
 - Confirmar para cada llamada capturada que el comando corresponde a `DISPARO`, lleva la nota/duración/cualidad esperadas y no recibe ratios ni amplitudes.
 - Entregar los mensajes al `Receiver` sin iniciar un dispositivo MIDI real. Las pruebas no abren hardware ni sockets.
-- En `MainTest`, verificar que se intenta iniciar la mezcladora en el editor y en `--instrumentos`; si falla, se intentan los demás instrumentos y el editor permanece disponible.
+- No se agregan pruebas nuevas en `MainTest`: la prueba existente de inicio independiente ya cubre que un instrumento no disponible no impide iniciar los demás. La integración de la mezcladora en `Main` se verifica manualmente.
+
 
 ## Assets
 
@@ -46,7 +47,7 @@ status: draft
 - Usar JUnit 5 y reflejar los paquetes de producción bajo `src/test/java/powerband/`.
 - Construir los `ShortMessage` con sus estados, canales, datos de nota/controlador y velocidad/valor, y entregarlos al `Receiver` del instrumento sin llamar a `iniciar()` sobre hardware.
 - Usar el falso de `ComandoSynth` para verificar el despacho `DISPARO` y sus argumentos. No conectar con SuperCollider ni añadir dependencias de prueba.
-- Mantener los datos de prueba en las clases de prueba y ejecutar primero `mvn -q "-Dtest=InstrumentoMezcladoraTest,MainTest" test`; después validar la suite con `mvn test`.
+- Mantener los datos de prueba en las clases de prueba y ejecutar primero `mvn -q "-Dtest=InstrumentoMezcladoraTest" test`; después validar la suite con `mvn test`.
 
 ## Business workflow
 
