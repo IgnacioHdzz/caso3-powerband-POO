@@ -8,7 +8,7 @@ description: "Mapa de la interfaz de consola y selector de ejecución actualment
 
 La aplicación tiene una ventana Swing en `src/main/java/powerband/ui/` y selección de ejecución en [`Main.java`](../../src/main/java/powerband/Main.java).
 
-- Sin argumentos, `Main` inicia control y micrófono independientemente y abre el editor.
+- Sin argumentos, `Main` inicia control, micrófono y mezcladora MIDI independientemente y abre el editor.
 - `--demo [host] [port]` ejecuta la demo; `--instrumentos [host] [port]` inicia instrumentos sin editor.
 - Las formas posicionales históricas `host` y `host port` siguen ejecutando la demo.
 - `seleccionarOpciones(String[] pArgs)` analiza los argumentos. `ModoEjecucion` y `OpcionesEjecucion` son tipos anidados package-private, probados en `MainTest`.
@@ -20,5 +20,5 @@ La ventana bloquea grabar durante la reproducción y reproducir durante la graba
 ## Dependencias y límites
 
 - Antes de editar, revisar [`VentanaEditor.java`](../../src/main/java/powerband/ui/VentanaEditor.java), `Main.java`, [`IConstants.java`](../../src/main/java/powerband/util/IConstants.java), `ServicioGrabacion.java`, `Reproductor.java` y las specs aprobadas afectadas.
-- `Main` instancia `InstrumentoControl` con `ComandoOrgano` e `InstrumentoMicrofono` con `ComandoBajo`; los fallos de inicialización se informan de forma independiente.
+- `Main` instancia `InstrumentoControl` con `ComandoOrgano`, `InstrumentoMicrofono` con `ComandoBajo` e `InstrumentoMezcladora` con `ComandoPiano`; los fallos de inicialización se informan de forma independiente.
 - Swing y la persistencia usan la biblioteca estándar. No afirmar que las pruebas validan dispositivos físicos o integración real con `scsynth`.

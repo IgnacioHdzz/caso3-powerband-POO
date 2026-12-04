@@ -12,6 +12,7 @@ Las pruebas están en `src/test/java/powerband/`, reflejando los paquetes de pro
 - [`ComandoPianoTest`](../../src/test/java/powerband/model/ComandoPianoTest.java), [`ComandoBajoTest`](../../src/test/java/powerband/model/ComandoBajoTest.java) y [`ComandoOrganoTest`](../../src/test/java/powerband/model/ComandoOrganoTest.java): validación y eventos para cada synth, incluidos retrigger y `ACTUALIZAR_PARAMETROS`.
 - [`InstrumentoControlTest`](../../src/test/java/powerband/instrumentos/InstrumentoControlTest.java): mapeo de botones, transiciones, pulsaciones simultáneas, palancas, liberación y desconexión.
 - [`InstrumentoMicrofonoTest`](../../src/test/java/powerband/instrumentos/InstrumentoMicrofonoTest.java): PCM little-endian, RMS, umbral, flancos, enfriamiento, frecuencia y cuantización.
+- [`InstrumentoMezcladoraTest`](../../src/test/java/powerband/instrumentos/InstrumentoMezcladoraTest.java): mapeo de pads y controles MIDI, separación por canal y descarte de mensajes no admitidos; entrega mensajes al `Receiver` propio sin hardware.
 - [`InstrumentoTest`](../../src/test/java/powerband/instrumentos/InstrumentoTest.java): Bridge, recursos y ausencia de dispositivos.
 - [`MainTest`](../../src/test/java/powerband/MainTest.java): selector, argumentos posicionales y arranque independiente de dispositivos.
 - [`RepositorioIndiceTest`](../../src/test/java/powerband/repository/RepositorioIndiceTest.java): formato fijo, inserciones, búsqueda binaria, errores de nombre y archivos dañados; usa `@TempDir`.
@@ -25,7 +26,7 @@ Las pruebas están en `src/test/java/powerband/`, reflejando los paquetes de pro
 - [`ComandoSynthFalso`](../../src/test/java/powerband/instrumentos/ComandoSynthFalso.java): doble de `ComandoSynth`; implementa `void ejecutar(EventoMusical.Accion pAccion, int pNota, Integer pDuracionMs, Integer pTercera, float[] pRatios, float[] pAmplitudes)` y guarda una instantánea de cada llamada.
 - Los dobles internos de `InstrumentoControlTest` simulan estado, bloqueo y desconexión del control; los de `InstrumentoTest` simulan fuente ausente y lectura/cierre de audio; `MainTest.InstrumentoFalso` simula disponibilidad individual. `ComandoSynthFalso.Llamada` es el record de argumentos capturados.
 
-La última ejecución focalizada de FT-5 (`mvn -q "-Dtest=RepositorioMusicaTest,ReproductorTest" test`) ejecutó 8 pruebas y tuvo 1 error: `ReproductorTest.reproduceEventosEnOrdenEnElSynthCorrectoYConservaNulos` falla con `NullPointerException` en `eventoOrgano` al evaluar una rama nullable del fixture de prueba. No se ha ejecutado la suite completa tras FT-5. Las pruebas de persistencia usan archivos temporales aislados; las pruebas de audio no verifican físicamente `scsynth`, el control ni el micrófono.
+La validación de FT-6 ejecutó `mvn -q "-Dtest=InstrumentoMezcladoraTest" test` y `mvn test`; la suite completa pasó con 60 pruebas, sin fallos ni errores. Las pruebas de la mezcladora construyen `ShortMessage` y no verifican físicamente dispositivos MIDI; las pruebas de audio/control tampoco validan integración física con `scsynth`, el control ni el micrófono.
 
 ## Reglas para pruebas nuevas
 
