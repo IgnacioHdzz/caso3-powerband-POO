@@ -132,6 +132,29 @@ public final class IConstants {
     public static final float CONTROL_ZONA_MUERTA = 0.10f;
     public static final float CONTROL_PASO_AMPLITUD = 0.01f;
     public static final long CONTROL_INTERVALO_LECTURA_MS = 20L;
+    public static final int MIDI_CANAL_CROSSFADER = 0;
+    public static final int MIDI_CANAL_VOLUMEN = 1;
+    public static final int MIDI_CANAL_PADS = 6;
+    public static final int MIDI_CONTROLADOR_CROSSFADER = 0;
+    public static final int MIDI_CONTROLADOR_VOLUMEN = 0;
+    public static final int MIDI_CONTROLADOR_ALTA_RESOLUCION_INICIAL = 32;
+    public static final int MIDI_CANTIDAD_TRANSMISORES_NINGUNO = 0;
+    public static final int MIDI_VELOCIDAD_SILENCIO = 0;
+    public static final int MIDI_VALOR_CONTROL_MAXIMO = 127;
+    public static final int MIDI_UMBRAL_CROSSFADE_MAYOR = 64;
+    public static final int MIDI_NOTA_PAD_INICIAL = 0;
+    public static final int CANTIDAD_PADS_MEZCLADORA = 8;
+    public static final int NOTA_MEZCLADORA_ESCALA_01 = 48;
+    public static final int NOTA_MEZCLADORA_ESCALA_02 = 50;
+    public static final int NOTA_MEZCLADORA_ESCALA_03 = 52;
+    public static final int NOTA_MEZCLADORA_ESCALA_04 = 53;
+    public static final int NOTA_MEZCLADORA_ESCALA_05 = 55;
+    public static final int NOTA_MEZCLADORA_ESCALA_06 = 57;
+    public static final int NOTA_MEZCLADORA_ESCALA_07 = 59;
+    public static final int NOTA_MEZCLADORA_ESCALA_08 = 60;
+    public static final int DURACION_ACORDE_INICIAL_MS = 800;
+    public static final int DURACION_ACORDE_MINIMA_MS = 200;
+    public static final int DURACION_ACORDE_MAXIMA_MS = 2000;
     public static final int FRECUENCIA_MUESTREO_MICROFONO_HZ = 44100;
     public static final int BITS_MUESTRA_MICROFONO = Short.SIZE;
     public static final int CANALES_MICROFONO = 1;
@@ -254,6 +277,10 @@ public final class IConstants {
     public static final String ERROR_MICROFONO_NO_DISPONIBLE = "No hay un micrófono disponible.";
     public static final String ERROR_INICIALIZAR_MICROFONO = "No se pudo inicializar el micrófono.";
     public static final String ERROR_LEER_MICROFONO = "No se pudo leer el audio del micrófono.";
+    public static final String ERROR_MEZCLADORA_MIDI_NO_DISPONIBLE =
+        "No hay una mezcladora MIDI disponible.";
+    public static final String ERROR_INICIALIZAR_MEZCLADORA_MIDI =
+        "No se pudo inicializar la mezcladora MIDI.";
     public static final String ERROR_BLOQUE_PCM_INVALIDO = "El bloque PCM no tiene un formato de muestras válido.";
     public static final String ERROR_ARGUMENTOS_MAIN =
         "Uso: Main [host [port]] | --demo [host] [port] | --instrumentos [host] [port].";
