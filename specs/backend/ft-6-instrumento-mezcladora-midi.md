@@ -1,7 +1,7 @@
 ---
 id: ft-6
 layer: backend
-status: approved
+status: done
 ---
 
 # Instrumento mezcladora MIDI

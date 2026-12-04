@@ -1,7 +1,7 @@
 ---
 id: ft-6
 layer: frontend
-status: approved
+status: done
 ---
 
 # Integrar mezcladora MIDI

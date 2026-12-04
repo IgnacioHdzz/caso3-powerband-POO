@@ -1,7 +1,7 @@
 ---
 id: ft-6
 layer: testing
-status: approved
+status: done
 ---
 
 # Pruebas de mezcladora MIDI
